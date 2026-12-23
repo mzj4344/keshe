@@ -1,0 +1,33 @@
+{
+    "graph_id": 0,
+    "op": [
+        {
+            "error_type": "infer_shape_error",
+            "input0": {
+                "data_type": "DT_FLOAT",
+                "layout": "ND",
+                "shape": [
+                    1,
+                    672
+                ]
+            },
+            "input1": {
+                "data_type": "DT_FLOAT",
+                "layout": "ND",
+                "shape": [
+                    64,
+                    224
+                ]
+            },
+            "name": "PartitionedCall_10Gemm_MatMulV2_3",
+            "output0": {
+                "data_type": "DT_FLOAT",
+                "layout": "ND",
+                "shape": []
+            },
+            "reason": "InferShapeFailed!",
+            "type": "MatMulV2"
+        }
+    ],
+    "session_id": 0
+}

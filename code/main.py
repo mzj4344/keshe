@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """方案2 无线信号调制识别：数据 -> 训练 -> ONNX -> OM 一个文件跑完
 
-用法（云端 ModelArts / 昇腾环境）
+用法（云端 ModelArts / 本地）
     python code/main.py --step all                                # 一条龙
     python code/main.py --step data --pkl RML2016.10a_dict.pkl    # 有真实 pkl 时
     python code/main.py --step train --arch cnn_tiny_atc --epochs 30
@@ -291,7 +291,7 @@ def gen_wbfm(n, rng, k=4.0):
 
 
 def gen_block(mod, n, rng):
-    """(n, L) 实信号，含随机频偏/初相/幅度，未加噪"""
+    """(n, L) 复基带信号，含随机频偏/初相/幅度，未加噪"""
     if mod in ('BPSK', 'QPSK', '8PSK', 'PAM4', 'QAM16', 'QAM64'):
         x = gen_digital(mod, n, rng)
     elif mod == 'CPFSK':
@@ -309,15 +309,17 @@ def gen_block(mod, n, rng):
     t = np.arange(L)
     f0 = rng.uniform(-0.05, 0.05, size=(n, 1))
     phi = rng.uniform(0, 2 * np.pi, size=(n, 1))
-    s = np.real(x * np.exp(1j * (2 * np.pi * f0 * t[None, :] + phi)))
-    s *= rng.uniform(0.5, 2.0, size=(n, 1))
-    return s.astype(np.float64)
+    s = x * np.exp(1j * (2 * np.pi * f0 * t[None, :] + phi))   # 保持复信号
+    s = s * rng.uniform(0.5, 2.0, size=(n, 1))
+    return s.astype(np.complex128)
 
 
 def add_noise(s, snr_db, rng):
-    p = np.mean(s ** 2, axis=1, keepdims=True)
-    sigma = np.sqrt(p / (10 ** (snr_db / 10.0)))
-    return s + rng.normal(0, 1, s.shape) * sigma
+    """复高斯噪声，按复信号功率定 sigma"""
+    p = np.mean(np.abs(s) ** 2, axis=1, keepdims=True)
+    sigma = np.sqrt(p / (10 ** (snr_db / 10.0)) / 2.0)
+    noise = (rng.normal(0, 1, s.shape) + 1j * rng.normal(0, 1, s.shape)) * sigma
+    return s + noise
 
 
 def gen_synth_dataset(out_pkl, per_block, seed):
@@ -329,8 +331,8 @@ def gen_synth_dataset(out_pkl, per_block, seed):
         for snr in SNRS:
             s = gen_block(mod, per_block, rng)
             s = add_noise(s, snr, rng)
-            # 与 RML 相同的存储约定：(n,2,128) complex64
-            data[(mod, snr)] = np.stack([s, s], axis=1).astype(np.complex64)
+            # 与 RML 相同的存储约定：(n,2,128) complex64，通道0=I、通道1=Q
+            data[(mod, snr)] = np.stack([s.real, s.imag], axis=1).astype(np.complex64)
         print('[ok] %-7s 完成' % mod)
     with open(out_pkl, 'wb') as f:
         pickle.dump(data, f, protocol=4)
@@ -432,8 +434,8 @@ def prf(cm):
     return out
 
 
-def export_and_convert(net, out_dir):
-    """训练完直接导 ONNX 并调 atc 转 OM（MindIR 直转在 CANN 8.2 上不行，走 ONNX 中转）"""
+def export_and_convert(net, out_dir, soc_version='Ascend310B4'):
+    """训练完直接导 ONNX 并调 atc 转 OM；无 atc 时只导 ONNX 不崩"""
     prefix = os.path.join(out_dir, 'net')
     ms.export(net, Tensor(np.zeros((1, 1, 2, 128), np.float32)),
               file_name=prefix, file_format='ONNX')
@@ -441,11 +443,15 @@ def export_and_convert(net, out_dir):
     print('ONNX: %s (%.0f KB)' % (onnx_path, os.path.getsize(onnx_path) / 1024))
 
     om_prefix = os.path.join(out_dir, 'net_om')
-    r = subprocess.run(['atc', '--model=' + onnx_path, '--framework=5',
-                        '--output=' + om_prefix, '--soc_version=Ascend310B4',
-                        '--input_format=NCHW', '--output_type=FP32',
-                        '--precision_mode=allow_fp32_to_fp16', '--log=error'],
-                       capture_output=True, text=True)
+    try:
+        r = subprocess.run(['atc', '--model=' + onnx_path, '--framework=5',
+                            '--output=' + om_prefix, '--soc_version=' + soc_version,
+                            '--input_format=NCHW', '--output_type=FP32',
+                            '--precision_mode=allow_fp32_to_fp16', '--log=error'],
+                           capture_output=True, text=True)
+    except FileNotFoundError:
+        print('[warn] 当前环境无 atc，ONNX 已导出：%s，请到 CANN 环境转换' % onnx_path)
+        return
     if os.path.exists(om_prefix + '.om'):
         print('OM: %s (%.0f KB)' % (om_prefix + '.om', os.path.getsize(om_prefix + '.om') / 1024))
     else:
@@ -522,7 +528,7 @@ def run_train(args):
 
     net.set_train(False)
     ms.save_checkpoint(net, os.path.join(out_dir, 'net.ckpt'))
-    export_and_convert(net, out_dir)
+    export_and_convert(net, out_dir, args.soc_version)
 
 
 # ============================================================ SVM 基线
@@ -568,7 +574,6 @@ def run_svm(args):
     y_te = np.load(os.path.join(args.data, 'Y_test.npy'))
     s_te = np.load(os.path.join(args.data, 'S_test.npy'))
 
-    # 每个(类,SNR)块抽 per_block 条，SVM 大样本训练太慢
     rng = np.random.RandomState(0)
     idx = []
     for k in sorted({(int(a), int(b)) for a, b in zip(y_tr, s_tr)}):
@@ -616,13 +621,14 @@ def main():
     ap.add_argument('--pkl', default='', help='真实 pkl 路径；空则生成仿真数据')
     ap.add_argument('--data', default='data')
     ap.add_argument('--out', default='out')
-    ap.add_argument('--arch', default='cnn_tiny_atc',
-                    choices=list(NETS))
+    ap.add_argument('--arch', default='cnn_tiny_atc', choices=list(NETS))
     ap.add_argument('--epochs', type=int, default=30)
     ap.add_argument('--batch', type=int, default=256)
     ap.add_argument('--lr', type=float, default=1e-3)
     ap.add_argument('--wd', type=float, default=1e-4)
     ap.add_argument('--device', default='Ascend', choices=['Ascend', 'CPU', 'GPU'])
+    ap.add_argument('--soc-version', default='Ascend310B4',
+                    help='ATC 目标芯片，以板端 npu-smi info 输出为准')
     ap.add_argument('--limit', type=int, default=0)
     ap.add_argument('--per-block', type=int, default=120, help='仿真数据每个(调制,SNR)的样本数')
     ap.add_argument('--max-per-block', type=int, default=100, help='切分时每块最多取多少条')

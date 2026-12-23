@@ -1,0 +1,569 @@
+# ===============================================================================================
+# The following shows the last analyze fail log message.
+# ===============================================================================================
+
+----------------------------------------------------
+- Caught exception:
+----------------------------------------------------
+OSError: source code not available
+
+At:
+  /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/inspect.py(1069): findsource
+  /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/inspect.py(1240): getsourcelines
+  /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/_extends/parse/parser.py(1040): parse
+  /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/common/api.py(2049): compile
+  /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/nn/cell.py(1702): compile
+  /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/nn/cell.py(1720): compile_and_run
+  /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/nn/cell.py(1327): __call__
+  /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/train/model.py(1348): _train_process
+  /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/train/model.py(1042): _train
+  /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/train/model.py(124): wrapper
+  /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/train/model.py(297): wrapper
+  /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/train/model.py(1502): train
+  e(104): <module>
+  /tmp/ipykernel_4230/4015706266.py(1): <module>
+  /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/IPython/core/interactiveshell.py(3701): run_code
+  /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/IPython/core/interactiveshell.py(3641): run_ast_nodes
+  /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/IPython/core/interactiveshell.py(3400): run_cell_async
+  /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/IPython/core/async_helpers.py(128): _pseudo_sync_runner
+  /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/IPython/core/interactiveshell.py(3178): _run_cell
+  /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/IPython/core/interactiveshell.py(3123): run_cell
+  /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/ipykernel/zmqshell.py(549): run_cell
+  /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/ipykernel/ipkernel.py(449): do_execute
+  /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/ipykernel/kernelbase.py(778): execute_request
+  /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/ipykernel/ipkernel.py(362): execute_request
+  /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/ipykernel/kernelbase.py(437): dispatch_shell
+  /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/ipykernel/kernelbase.py(534): process_one
+  /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/ipykernel/kernelbase.py(545): dispatch_queue
+  /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/asyncio/events.py(84): _run
+  /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/asyncio/base_events.py(1936): _run_once
+  /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/asyncio/base_events.py(608): run_forever
+  /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/tornado/platform/asyncio.py(211): start
+  /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/ipykernel/kernelapp.py(739): start
+  /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/traitlets/config/application.py(1075): launch_instance
+  /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/ipykernel/__main__.py(5): <module>
+  <frozen runpy>(88): _run_code
+  <frozen runpy>(198): _run_module_as_main
+
+
+----------------------------------------------------
+- The Traceback of Net Construct Code:
+----------------------------------------------------
+# 0 In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/nn/wrap/cell_wrapper.py:425~426, 8~46
+        if not self.sense_flag:
+# 1 In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/nn/wrap/cell_wrapper.py:426, 19~46
+            return self._no_sens_impl(*inputs)
+                   ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+# 2 In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/nn/wrap/cell_wrapper.py:446~447, 8~95
+        if self.use_graceful_exit:
+# 3 In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/nn/wrap/cell_wrapper.py:449~453, 8~45
+        if self.return_grad:
+# 4 In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/nn/wrap/cell_wrapper.py:443, 15~36
+        loss = self.network(*inputs)
+               ^~~~~~~~~~~~~~~~~~~~~
+# 5 In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/train/amp.py:650, 18~38
+            out = self._backbone(data)
+                  ^~~~~~~~~~~~~~~~~~~~
+# 6 In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/train/amp.py:179, 14~28
+        out = self._backbone(*args, **kwargs)
+              ^~~~~~~~~~~~~~
+
+# ===============================================================================================
+# The following shows the IR when the function graphs evaluation fails to help locate the problem.
+# You can search the last ------------------------> to the node which is evaluated failure.
+# Refer to https://www.mindspore.cn/search?inputValue=analyze_fail.ir to get more instructions.
+# ===============================================================================================
+
+# IR entry: @mindspore_nn_wrap_cell_wrapper_TrainOneStepCell_construct_5
+# Total subgraphs: 0
+
+# Attrs:
+training: 1
+
+# Total params: 2
+# Params:
+%para1_inputs0: <null>
+%para2_inputs1: <null>
+
+subgraph attr:
+training: 1
+subgraph instance: mindspore_nn_wrap_cell_wrapper_TrainOneStepCell_construct_5 : 0x2a4d3a70
+# In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/nn/wrap/cell_wrapper.py:424~439, 4~19/    def construct(self, *inputs):/
+subgraph @mindspore_nn_wrap_cell_wrapper_TrainOneStepCell_construct_5() {
+  %0(CNode_24) = resolve(NameSpace[Entry: 'mindspore.nn.wrap.cell_wrapper.TrainOneStepCell.construct'], mindspore.nn.wrap.cell_wrapper.TrainOneStepCell.construct)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default)
+  %1(CNode_25) = MakeTuple(%para1_inputs0, %para2_inputs1)
+      : (<Tensor[Float32], (16, 1)>, <Tensor[Float32], (16, 1)>) -> (<Tuple[Tensor[Float32]*2], TupleShape((16, 1), (16, 1))>)
+      #scope: (Default)
+
+#------------------------> 0
+  %2(CNode_26) = DoUnpackCall(%0, %1)
+      : (<Func, NoShape>, <Tuple[Tensor[Float32]*2], TupleShape((16, 1), (16, 1))>) -> (<null>)
+      #scope: (Default)
+  Return(%2)
+      : (<null>)
+      #scope: (Default)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/nn/wrap/cell_wrapper.py:425~426, 8~46/        if not self.sense_flag:/
+}
+# Order:
+#   1: @mindspore_nn_wrap_cell_wrapper_TrainOneStepCell_construct_5:CNode_24{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> Entry: 'mindspore.nn.wrap.cell_wrapper.TrainOneStepCell.construct', [2]: ValueNode<Symbol> mindspore.nn.wrap.cell_wrapper.TrainOneStepCell.construct}
+#   2: @mindspore_nn_wrap_cell_wrapper_TrainOneStepCell_construct_5:CNode_26{[0]: ValueNode<Primitive> DoUnpackCall, [1]: CNode_24, [2]: CNode_25}
+#   3: @mindspore_nn_wrap_cell_wrapper_TrainOneStepCell_construct_5:CNode_27{[0]: ValueNode<Primitive> Return, [1]: CNode_26}
+
+
+subgraph attr:
+core: 1
+subgraph instance: UnpackCall_6 : 0x2a490050
+
+subgraph @UnpackCall_6(%para0_Parameter_7, %para0_Parameter_8) {
+  %0(CNode_28) = TupleGetItem(%para0_Parameter_8, I64(0))
+      : (<Tuple[Tensor[Float32]*2], TupleShape((16, 1), (16, 1))>, <Int64, NoShape>) -> (<Tensor[Float32], (16, 1)>)
+      #scope: (Default)
+  %1(CNode_29) = TupleGetItem(%para0_Parameter_8, I64(1))
+      : (<Tuple[Tensor[Float32]*2], TupleShape((16, 1), (16, 1))>, <Int64, NoShape>) -> (<Tensor[Float32], (16, 1)>)
+      #scope: (Default)
+
+#------------------------> 1
+  %2(CNode_30) = Parameter_7(%0, %1)
+      : (<Tensor[Float32], (16, 1)>, <Tensor[Float32], (16, 1)>) -> (<null>)
+      #scope: (Default)
+  Return(%2)
+      : (<null>)
+      #scope: (Default)
+}
+# Order:
+#   1: @UnpackCall_6:CNode_30{[0]: param_Parameter_7, [1]: CNode_28, [2]: CNode_29}
+#   2: @UnpackCall_6:CNode_31{[0]: ValueNode<Primitive> Return, [1]: CNode_30}
+
+
+subgraph attr:
+training: 1
+subgraph instance: mindspore_nn_wrap_cell_wrapper_TrainOneStepCell_construct_9 : 0x2a3db030
+# In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/nn/wrap/cell_wrapper.py:424~439, 4~19/    def construct(self, *inputs):/
+subgraph @mindspore_nn_wrap_cell_wrapper_TrainOneStepCell_construct_9(%para0_inputs0, %para0_inputs1) {
+
+#------------------------> 2
+  %0(CNode_32) = call @✓mindspore_nn_wrap_cell_wrapper_TrainOneStepCell_construct_10()
+      #scope: (Default)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/nn/wrap/cell_wrapper.py:425~426, 8~46/        if not self.sense_flag:/
+  Return(%0)
+      : (<null>)
+      #scope: (Default)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/nn/wrap/cell_wrapper.py:425~426, 8~46/        if not self.sense_flag:/
+}
+# Order:
+#   1: @mindspore_nn_wrap_cell_wrapper_TrainOneStepCell_construct_9:CNode_32{[0]: ValueNode<FuncGraph> ✓mindspore_nn_wrap_cell_wrapper_TrainOneStepCell_construct_10}
+#   2: @mindspore_nn_wrap_cell_wrapper_TrainOneStepCell_construct_9:CNode_33{[0]: ValueNode<Primitive> Return, [1]: CNode_32}
+#   3: @mindspore_nn_wrap_cell_wrapper_TrainOneStepCell_construct_9:CNode_34{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> ClassMember: 'Namespace:mindspore.nn.wrap.cell_wrapper..<TrainOneStepCell::281467535497392>', [2]: ValueNode<Symbol> _no_sens_impl}
+
+
+subgraph attr:
+training: 1
+subgraph instance: ✓mindspore_nn_wrap_cell_wrapper_TrainOneStepCell_construct_10 : 0x2a3dc9d0
+# In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/nn/wrap/cell_wrapper.py:424~439, 4~19/    def construct(self, *inputs):/
+subgraph @✓mindspore_nn_wrap_cell_wrapper_TrainOneStepCell_construct_10 parent: [subgraph @mindspore_nn_wrap_cell_wrapper_TrainOneStepCell_construct_9]() {
+  %0(CNode_34) = resolve(NameSpace[ClassMember: 'Namespace:mindspore.nn.wrap.cell_wrapper..<TrainOneStepCell::281467535497392>'], _no_sens_impl)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/nn/wrap/cell_wrapper.py:426, 19~37/            return self._no_sens_impl(*inputs)/
+  %1(CNode_35) = MakeTuple(%para0_inputs0, %para0_inputs1)
+      : (<Tensor[Float32], (16, 1)>, <Tensor[Float32], (16, 1)>) -> (<Tuple[Tensor[Float32]*2], TupleShape((16, 1), (16, 1))>)
+      #scope: (Default)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/nn/wrap/cell_wrapper.py:424, 25~31/    def construct(self, *inputs):/
+
+#------------------------> 3
+  %2(CNode_36) = DoUnpackCall(%0, %1)
+      : (<Func, NoShape>, <Tuple[Tensor[Float32]*2], TupleShape((16, 1), (16, 1))>) -> (<null>)
+      #scope: (Default)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/nn/wrap/cell_wrapper.py:426, 19~46/            return self._no_sens_impl(*inputs)/
+  Return(%2)
+      : (<null>)
+      #scope: (Default)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/nn/wrap/cell_wrapper.py:426, 12~46/            return self._no_sens_impl(*inputs)/
+}
+# Order:
+#   1: @✓mindspore_nn_wrap_cell_wrapper_TrainOneStepCell_construct_10:CNode_36{[0]: ValueNode<Primitive> DoUnpackCall, [1]: CNode_34, [2]: CNode_35}
+#   2: @✓mindspore_nn_wrap_cell_wrapper_TrainOneStepCell_construct_10:CNode_37{[0]: ValueNode<Primitive> Return, [1]: CNode_36}
+
+
+subgraph attr:
+core: 1
+subgraph instance: UnpackCall_11 : 0x2a4d7420
+
+subgraph @UnpackCall_11(%para0_Parameter_12, %para0_Parameter_13) {
+  %0(CNode_38) = TupleGetItem(%para0_Parameter_13, I64(0))
+      : (<Tuple[Tensor[Float32]*2], TupleShape((16, 1), (16, 1))>, <Int64, NoShape>) -> (<Tensor[Float32], (16, 1)>)
+      #scope: (Default)
+  %1(CNode_39) = TupleGetItem(%para0_Parameter_13, I64(1))
+      : (<Tuple[Tensor[Float32]*2], TupleShape((16, 1), (16, 1))>, <Int64, NoShape>) -> (<Tensor[Float32], (16, 1)>)
+      #scope: (Default)
+
+#------------------------> 4
+  %2(CNode_40) = Parameter_12(%0, %1)
+      : (<Tensor[Float32], (16, 1)>, <Tensor[Float32], (16, 1)>) -> (<null>)
+      #scope: (Default)
+  Return(%2)
+      : (<null>)
+      #scope: (Default)
+}
+# Order:
+#   1: @UnpackCall_11:CNode_40{[0]: param_Parameter_12, [1]: CNode_38, [2]: CNode_39}
+#   2: @UnpackCall_11:CNode_41{[0]: ValueNode<Primitive> Return, [1]: CNode_40}
+
+
+subgraph attr:
+training: 1
+subgraph instance: _no_sens_impl_14 : 0x2a4010e0
+# In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/nn/wrap/cell_wrapper.py:441~454, 4~19/    def _no_sens_impl(self, *inputs):/
+subgraph @_no_sens_impl_14(%para0_inputs0, %para0_inputs1) {
+
+#------------------------> 5
+  %0(CNode_42) = call @✗_no_sens_impl_15()
+      #scope: (Default)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/nn/wrap/cell_wrapper.py:446~447, 8~95/        if self.use_graceful_exit:/
+  Return(%0)
+      : (<null>)
+      #scope: (Default)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/nn/wrap/cell_wrapper.py:446~447, 8~95/        if self.use_graceful_exit:/
+}
+# Order:
+#   1: @_no_sens_impl_14:CNode_43{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> ClassMember: 'Namespace:mindspore.nn.wrap.cell_wrapper..<TrainOneStepCell::281467535497392>', [2]: ValueNode<Symbol> network}
+#   2: @_no_sens_impl_14:loss{[0]: ValueNode<Primitive> DoUnpackCall, [1]: CNode_43, [2]: CNode_44}
+#   3: @_no_sens_impl_14:CNode_45{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> ClassMember: 'Namespace:mindspore.nn.wrap.cell_wrapper..<TrainOneStepCell::281467535497392>', [2]: ValueNode<Symbol> grad_no_sens}
+#   4: @_no_sens_impl_14:CNode_46{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> ClassMember: 'Namespace:mindspore.nn.wrap.cell_wrapper..<TrainOneStepCell::281467535497392>', [2]: ValueNode<Symbol> network}
+#   5: @_no_sens_impl_14:CNode_47{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> ClassMember: 'Namespace:mindspore.nn.wrap.cell_wrapper..<TrainOneStepCell::281467535497392>', [2]: ValueNode<Symbol> weights}
+#   6: @_no_sens_impl_48:CNode_49{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#   7: @_no_sens_impl_14:CNode_50{[0]: CNode_45, [1]: CNode_46, [2]: CNode_47}
+#   8: @_no_sens_impl_14:grads{[0]: ValueNode<Primitive> DoUnpackCall, [1]: CNode_50, [2]: CNode_44}
+#   9: @_no_sens_impl_14:CNode_51{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> ClassMember: 'Namespace:mindspore.nn.wrap.cell_wrapper..<TrainOneStepCell::281467535497392>', [2]: ValueNode<Symbol> grad_reducer}
+#  10: @_no_sens_impl_48:CNode_52{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#  11: @_no_sens_impl_14:grads{[0]: CNode_51, [1]: grads}
+#  12: @_no_sens_impl_14:CNode_42{[0]: ValueNode<FuncGraph> ✗_no_sens_impl_15}
+#  13: @_no_sens_impl_14:CNode_53{[0]: ValueNode<Primitive> Return, [1]: CNode_42}
+#  14: @_no_sens_impl_14:CNode_54{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> SymbolStr: 'Namespace:mindspore.nn.wrap.cell_wrapper', [2]: ValueNode<Symbol> ops}
+
+
+subgraph attr:
+training: 1
+subgraph instance: ✗_no_sens_impl_15 : 0x2a40c820
+# In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/nn/wrap/cell_wrapper.py:441~454, 4~19/    def _no_sens_impl(self, *inputs):/
+subgraph @✗_no_sens_impl_15 parent: [subgraph @_no_sens_impl_14]() {
+
+#------------------------> 6
+  %0(CNode_55) = call @↓_no_sens_impl_16()
+      #scope: (Default)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/nn/wrap/cell_wrapper.py:446~447, 8~95/        if self.use_graceful_exit:/
+  Return(%0)
+      : (<null>)
+      #scope: (Default)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/nn/wrap/cell_wrapper.py:446~447, 8~95/        if self.use_graceful_exit:/
+}
+# Order:
+#   1: @✗_no_sens_impl_15:CNode_55{[0]: ValueNode<FuncGraph> ↓_no_sens_impl_16}
+#   2: @✗_no_sens_impl_15:CNode_56{[0]: ValueNode<Primitive> Return, [1]: CNode_55}
+
+
+subgraph attr:
+training: 1
+subgraph instance: ↓_no_sens_impl_16 : 0x2a40da50
+# In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/nn/wrap/cell_wrapper.py:441~454, 4~19/    def _no_sens_impl(self, *inputs):/
+subgraph @↓_no_sens_impl_16 parent: [subgraph @_no_sens_impl_14]() {
+
+#------------------------> 7
+  %0(CNode_57) = call @✗↓_no_sens_impl_17()
+      #scope: (Default)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/nn/wrap/cell_wrapper.py:449~453, 8~45/        if self.return_grad:/
+  Return(%0)
+      : (<null>)
+      #scope: (Default)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/nn/wrap/cell_wrapper.py:449~453, 8~45/        if self.return_grad:/
+}
+# Order:
+#   1: @↓_no_sens_impl_16:CNode_58{[0]: ValueNode<Primitive> getattr, [1]: CNode_54, [2]: ValueNode<StringImm> depend}
+#   2: @↓_no_sens_impl_16:CNode_59{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> ClassMember: 'Namespace:mindspore.nn.wrap.cell_wrapper..<TrainOneStepCell::281467535497392>', [2]: ValueNode<Symbol> optimizer}
+#   3: @↓_no_sens_impl_60:CNode_61{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#   4: @↓_no_sens_impl_16:CNode_62{[0]: CNode_59, [1]: grads}
+#   5: @↓_no_sens_impl_60:CNode_63{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#   6: @↓_no_sens_impl_16:loss{[0]: CNode_58, [1]: loss, [2]: CNode_62}
+#   7: @↓_no_sens_impl_16:CNode_57{[0]: ValueNode<FuncGraph> ✗↓_no_sens_impl_17}
+#   8: @↓_no_sens_impl_16:CNode_64{[0]: ValueNode<Primitive> Return, [1]: CNode_57}
+
+
+subgraph attr:
+training: 1
+subgraph instance: ✗↓_no_sens_impl_17 : 0x2a410080
+# In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/nn/wrap/cell_wrapper.py:441~454, 4~19/    def _no_sens_impl(self, *inputs):/
+subgraph @✗↓_no_sens_impl_17 parent: [subgraph @↓_no_sens_impl_16]() {
+
+#------------------------> 8
+  %0(CNode_65) = call @2↓_no_sens_impl_18()
+      #scope: (Default)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/nn/wrap/cell_wrapper.py:449~453, 8~45/        if self.return_grad:/
+  Return(%0)
+      : (<null>)
+      #scope: (Default)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/nn/wrap/cell_wrapper.py:449~453, 8~45/        if self.return_grad:/
+}
+# Order:
+#   1: @✗↓_no_sens_impl_17:CNode_65{[0]: ValueNode<FuncGraph> 2↓_no_sens_impl_18}
+#   2: @✗↓_no_sens_impl_17:CNode_66{[0]: ValueNode<Primitive> Return, [1]: CNode_65}
+
+
+subgraph attr:
+training: 1
+subgraph instance: 2↓_no_sens_impl_18 : 0x2a411f30
+# In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/nn/wrap/cell_wrapper.py:441~454, 4~19/    def _no_sens_impl(self, *inputs):/
+subgraph @2↓_no_sens_impl_18 parent: [subgraph @↓_no_sens_impl_16]() {
+  %0(CNode_54) = resolve(NameSpace[SymbolStr: 'Namespace:mindspore.nn.wrap.cell_wrapper'], ops)
+      : (<External, NoShape>, <External, NoShape>) -> (<External, NoShape>)
+      #scope: (Default)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/nn/wrap/cell_wrapper.py:448, 15~18/        loss = ops.depend(loss, self.optimizer(grads))/
+  %1(CNode_58) = getattr(%0, "depend")
+      : (<External, NoShape>, <String, NoShape>) -> (<null>)
+      #scope: (Default)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/nn/wrap/cell_wrapper.py:448, 15~25/        loss = ops.depend(loss, self.optimizer(grads))/
+  %2(CNode_43) = resolve(NameSpace[ClassMember: 'Namespace:mindspore.nn.wrap.cell_wrapper..<TrainOneStepCell::281467535497392>'], network)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/nn/wrap/cell_wrapper.py:443, 15~27/        loss = self.network(*inputs)/
+  %3(CNode_44) = MakeTuple(%para0_inputs0, %para0_inputs1)
+      : (<Tensor[Float32], (16, 1)>, <Tensor[Float32], (16, 1)>) -> (<Tuple[Tensor[Float32]*2], TupleShape((16, 1), (16, 1))>)
+      #scope: (Default)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/nn/wrap/cell_wrapper.py:441, 29~35/    def _no_sens_impl(self, *inputs):/
+
+#------------------------> 9
+  %4(loss) = DoUnpackCall(%2, %3)
+      : (<Func, NoShape>, <Tuple[Tensor[Float32]*2], TupleShape((16, 1), (16, 1))>) -> (<null>)
+      #scope: (Default)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/nn/wrap/cell_wrapper.py:443, 15~36/        loss = self.network(*inputs)/
+  %5(CNode_59) = resolve(NameSpace[ClassMember: 'Namespace:mindspore.nn.wrap.cell_wrapper..<TrainOneStepCell::281467535497392>'], optimizer)
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/nn/wrap/cell_wrapper.py:448, 32~46/        loss = ops.depend(loss, self.optimizer(grads))/
+  %6(CNode_51) = resolve(NameSpace[ClassMember: 'Namespace:mindspore.nn.wrap.cell_wrapper..<TrainOneStepCell::281467535497392>'], grad_reducer)
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/nn/wrap/cell_wrapper.py:445, 16~33/        grads = self.grad_reducer(grads)/
+  %7(CNode_45) = resolve(NameSpace[ClassMember: 'Namespace:mindspore.nn.wrap.cell_wrapper..<TrainOneStepCell::281467535497392>'], grad_no_sens)
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/nn/wrap/cell_wrapper.py:444, 16~33/        grads = self.grad_no_sens(self.network, self.weights)(*inputs)/
+  %8(CNode_46) = resolve(NameSpace[ClassMember: 'Namespace:mindspore.nn.wrap.cell_wrapper..<TrainOneStepCell::281467535497392>'], network)
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/nn/wrap/cell_wrapper.py:444, 34~46/        grads = self.grad_no_sens(self.network, self.weights)(*inputs)/
+  %9(CNode_47) = resolve(NameSpace[ClassMember: 'Namespace:mindspore.nn.wrap.cell_wrapper..<TrainOneStepCell::281467535497392>'], weights)
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/nn/wrap/cell_wrapper.py:444, 48~60/        grads = self.grad_no_sens(self.network, self.weights)(*inputs)/
+  %10(CNode_50) = %7(%8, %9)
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/nn/wrap/cell_wrapper.py:444, 16~61/        grads = self.grad_no_sens(self.network, self.weights)(*inputs)/
+  %11(grads) = DoUnpackCall(%10, %3)
+      : (<null>, <Tuple[Tensor[Float32]*2], TupleShape((16, 1), (16, 1))>) -> (<null>)
+      #scope: (Default)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/nn/wrap/cell_wrapper.py:444, 16~70/        grads = self.grad_no_sens(self.network, self.weights)(*inputs)/
+  %12(grads) = %6(%11)
+      : (<null>) -> (<null>)
+      #scope: (Default)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/nn/wrap/cell_wrapper.py:445, 16~40/        grads = self.grad_reducer(grads)/
+  %13(CNode_62) = %5(%12)
+      : (<null>) -> (<null>)
+      #scope: (Default)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/nn/wrap/cell_wrapper.py:448, 32~53/        loss = ops.depend(loss, self.optimizer(grads))/
+  %14(loss) = %1(%4, %13)
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/nn/wrap/cell_wrapper.py:448, 15~54/        loss = ops.depend(loss, self.optimizer(grads))/
+  Return(%14)
+      : (<null>)
+      #scope: (Default)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/nn/wrap/cell_wrapper.py:454, 8~19/        return loss/
+}
+# Order:
+#   1: @2↓_no_sens_impl_18:CNode_67{[0]: ValueNode<Primitive> Return, [1]: loss}
+
+
+subgraph attr:
+core: 1
+subgraph instance: UnpackCall_19 : 0x2a436590
+
+subgraph @UnpackCall_19(%para0_Parameter_20, %para0_Parameter_21) {
+  %0(CNode_68) = TupleGetItem(%para0_Parameter_21, I64(0))
+      : (<Tuple[Tensor[Float32]*2], TupleShape((16, 1), (16, 1))>, <Int64, NoShape>) -> (<Tensor[Float32], (16, 1)>)
+      #scope: (Default)
+  %1(CNode_69) = TupleGetItem(%para0_Parameter_21, I64(1))
+      : (<Tuple[Tensor[Float32]*2], TupleShape((16, 1), (16, 1))>, <Int64, NoShape>) -> (<Tensor[Float32], (16, 1)>)
+      #scope: (Default)
+
+#------------------------> 10
+  %2(CNode_70) = Parameter_20(%0, %1)
+      : (<Tensor[Float32], (16, 1)>, <Tensor[Float32], (16, 1)>) -> (<null>)
+      #scope: (Default)
+  Return(%2)
+      : (<null>)
+      #scope: (Default)
+}
+# Order:
+#   1: @UnpackCall_19:CNode_70{[0]: param_Parameter_20, [1]: CNode_68, [2]: CNode_69}
+#   2: @UnpackCall_19:CNode_71{[0]: ValueNode<Primitive> Return, [1]: CNode_70}
+
+
+subgraph attr:
+training: 1
+subgraph instance: mindspore_train_amp__add_loss_network__locals__WithLossCell_construct_22 : 0x2a4232c0
+# In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/train/amp.py:649~652, 8~84/        def construct(self, data, label):/
+subgraph @mindspore_train_amp__add_loss_network__locals__WithLossCell_construct_22(%para0_data, %para0_label) {
+  %0(CNode_72) = resolve(NameSpace[ClassMember: 'Namespace:mindspore.train.amp..<WithLossCell::281467535498160>'], _loss_fn)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/network-WithLossCell)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/train/amp.py:652, 19~32/            return self._loss_fn(F.mixed_precision_cast(mstype.float32, out), label)/
+  %1(CNode_73) = resolve(NameSpace[SymbolStr: 'Namespace:mindspore.train.amp'], F)
+      : (<External, NoShape>, <External, NoShape>) -> (<External, NoShape>)
+      #scope: (Default/network-WithLossCell)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/train/amp.py:651, 20~21/            label = F.mixed_precision_cast(mstype.float32, label)/
+  %2(CNode_74) = getattr(%1, "mixed_precision_cast")
+      : (<External, NoShape>, <String, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/network-WithLossCell)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/train/amp.py:652, 33~55/            return self._loss_fn(F.mixed_precision_cast(mstype.float32, out), label)/
+  %3(CNode_75) = resolve(NameSpace[SymbolStr: 'Namespace:mindspore.train.amp'], mstype)
+      : (<External, NoShape>, <External, NoShape>) -> (<External, NoShape>)
+      #scope: (Default/network-WithLossCell)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/train/amp.py:651, 43~49/            label = F.mixed_precision_cast(mstype.float32, label)/
+  %4(CNode_76) = getattr(%3, "float32")
+      : (<External, NoShape>, <String, NoShape>) -> (<TypeType, NoShape>)
+      #scope: (Default/network-WithLossCell)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/train/amp.py:652, 56~70/            return self._loss_fn(F.mixed_precision_cast(mstype.float32, out), label)/
+  %5(CNode_77) = resolve(NameSpace[ClassMember: 'Namespace:mindspore.train.amp..<WithLossCell::281467535498160>'], _backbone)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/network-WithLossCell)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/train/amp.py:650, 18~32/            out = self._backbone(data)/
+
+#------------------------> 11
+  %6(out) = %5(%para0_data)
+      : (<Tensor[Float32], (16, 1)>) -> (<null>)
+      #scope: (Default/network-WithLossCell)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/train/amp.py:650, 18~38/            out = self._backbone(data)/
+  %7(CNode_78) = %2(%4, %6)
+      : (<TypeType, NoShape>, <null>) -> (<null>)
+      #scope: (Default/network-WithLossCell)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/train/amp.py:652, 33~76/            return self._loss_fn(F.mixed_precision_cast(mstype.float32, out), label)/
+  %8(CNode_79) = getattr(%1, "mixed_precision_cast")
+      : (<External, NoShape>, <null>) -> (<null>)
+      #scope: (Default/network-WithLossCell)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/train/amp.py:651, 20~42/            label = F.mixed_precision_cast(mstype.float32, label)/
+  %9(CNode_80) = getattr(%3, "float32")
+      : (<External, NoShape>, <null>) -> (<null>)
+      #scope: (Default/network-WithLossCell)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/train/amp.py:651, 43~57/            label = F.mixed_precision_cast(mstype.float32, label)/
+  %10(label) = %8(%9, %para0_label)
+      : (<null>, <Tensor[Float32], (16, 1)>) -> (<null>)
+      #scope: (Default/network-WithLossCell)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/train/amp.py:651, 20~65/            label = F.mixed_precision_cast(mstype.float32, label)/
+  %11(CNode_81) = %0(%7, %10)
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default/network-WithLossCell)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/train/amp.py:652, 19~84/            return self._loss_fn(F.mixed_precision_cast(mstype.float32, out), label)/
+  Return(%11)
+      : (<null>)
+      #scope: (Default/network-WithLossCell)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/train/amp.py:652, 12~84/            return self._loss_fn(F.mixed_precision_cast(mstype.float32, out), label)/
+}
+# Order:
+#   1: @mindspore_train_amp__add_loss_network__locals__WithLossCell_construct_22:CNode_77{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> ClassMember: 'Namespace:mindspore.train.amp..<WithLossCell::281467535498160>', [2]: ValueNode<Symbol> _backbone}
+#   2: @mindspore_train_amp__add_loss_network__locals__WithLossCell_construct_22:CNode_82{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#   4: @mindspore_train_amp__add_loss_network__locals__WithLossCell_construct_22:out{[0]: CNode_77, [1]: param_data}
+#   5: @mindspore_train_amp__add_loss_network__locals__WithLossCell_construct_22:CNode_73{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> SymbolStr: 'Namespace:mindspore.train.amp', [2]: ValueNode<Symbol> F}
+#   6: @mindspore_train_amp__add_loss_network__locals__WithLossCell_construct_22:CNode_79{[0]: ValueNode<Primitive> getattr, [1]: CNode_73, [2]: ValueNode<StringImm> mixed_precision_cast}
+#   7: @mindspore_train_amp__add_loss_network__locals__WithLossCell_construct_22:CNode_75{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> SymbolStr: 'Namespace:mindspore.train.amp', [2]: ValueNode<Symbol> mstype}
+#   8: @mindspore_train_amp__add_loss_network__locals__WithLossCell_construct_22:CNode_80{[0]: ValueNode<Primitive> getattr, [1]: CNode_75, [2]: ValueNode<StringImm> float32}
+#   9: @mindspore_train_amp__add_loss_network__locals__WithLossCell_construct_22:CNode_83{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#  11: @mindspore_train_amp__add_loss_network__locals__WithLossCell_construct_22:label{[0]: CNode_79, [1]: CNode_80, [2]: param_label}
+#  12: @mindspore_train_amp__add_loss_network__locals__WithLossCell_construct_22:CNode_72{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> ClassMember: 'Namespace:mindspore.train.amp..<WithLossCell::281467535498160>', [2]: ValueNode<Symbol> _loss_fn}
+#  13: @mindspore_train_amp__add_loss_network__locals__WithLossCell_construct_22:CNode_74{[0]: ValueNode<Primitive> getattr, [1]: CNode_73, [2]: ValueNode<StringImm> mixed_precision_cast}
+#  14: @mindspore_train_amp__add_loss_network__locals__WithLossCell_construct_22:CNode_76{[0]: ValueNode<Primitive> getattr, [1]: CNode_75, [2]: ValueNode<StringImm> float32}
+#  15: @mindspore_train_amp__add_loss_network__locals__WithLossCell_construct_22:CNode_84{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#  17: @mindspore_train_amp__add_loss_network__locals__WithLossCell_construct_22:CNode_78{[0]: CNode_74, [1]: CNode_76, [2]: out}
+#  18: @mindspore_train_amp__add_loss_network__locals__WithLossCell_construct_22:CNode_85{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#  20: @mindspore_train_amp__add_loss_network__locals__WithLossCell_construct_22:CNode_81{[0]: CNode_72, [1]: CNode_78, [2]: label}
+#  21: @mindspore_train_amp__add_loss_network__locals__WithLossCell_construct_22:CNode_86{[0]: ValueNode<Primitive> Return, [1]: CNode_81}
+
+
+subgraph attr:
+training: 1
+subgraph instance: mindspore_train_amp__OutputTo32_construct_23 : 0x2a522830
+# In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/train/amp.py:178~180, 4~58/    def construct(self, *args, **kwargs):/
+subgraph @mindspore_train_amp__OutputTo32_construct_23(%para0_args0) {
+  %0(CNode_87) = resolve(NameSpace[SymbolStr: 'Namespace:mindspore.train.amp'], F)
+      : (<External, NoShape>, <External, NoShape>) -> (<External, NoShape>)
+      #scope: (Default/network-WithLossCell/_backbone-_OutputTo32)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/train/amp.py:180, 15~16/        return F.mixed_precision_cast(mstype.float32, out)/
+  %1(CNode_88) = getattr(%0, "mixed_precision_cast")
+      : (<External, NoShape>, <String, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/network-WithLossCell/_backbone-_OutputTo32)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/train/amp.py:180, 15~37/        return F.mixed_precision_cast(mstype.float32, out)/
+  %2(CNode_89) = resolve(NameSpace[SymbolStr: 'Namespace:mindspore.train.amp'], mstype)
+      : (<External, NoShape>, <External, NoShape>) -> (<External, NoShape>)
+      #scope: (Default/network-WithLossCell/_backbone-_OutputTo32)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/train/amp.py:180, 38~44/        return F.mixed_precision_cast(mstype.float32, out)/
+  %3(CNode_90) = getattr(%2, "float32")
+      : (<External, NoShape>, <String, NoShape>) -> (<TypeType, NoShape>)
+      #scope: (Default/network-WithLossCell/_backbone-_OutputTo32)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/train/amp.py:180, 38~52/        return F.mixed_precision_cast(mstype.float32, out)/
+
+#------------------------> 12
+  %4(CNode_91) = resolve(NameSpace[ClassMember: 'Namespace:mindspore.train.amp..<_OutputTo32::281467537167312>'], _backbone)
+      : (<External, NoShape>, <External, NoShape>) -> (<null>)
+      #scope: (Default/network-WithLossCell/_backbone-_OutputTo32)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/train/amp.py:179, 14~28/        out = self._backbone(*args, **kwargs)/
+  %5(CNode_92) = MakeTuple(%para0_args0)
+      : (<Tensor[Float32], (16, 1)>) -> (<null>)
+      #scope: (Default)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/train/amp.py:178, 25~29/    def construct(self, *args, **kwargs):/
+  %6(CNode_93) = MakeTuple()
+      #scope: (Default)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/train/amp.py:178, 33~39/    def construct(self, *args, **kwargs):/
+  %7(CNode_94) = MakeTuple()
+      #scope: (Default)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/train/amp.py:178, 33~39/    def construct(self, *args, **kwargs):/
+  %8(CNode_95) = make_dict(%6, %7)
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/train/amp.py:178, 33~39/    def construct(self, *args, **kwargs):/
+  %9(out) = DoUnpackCall(%4, %5, %8)
+      : (<null>, <null>, <null>) -> (<null>)
+      #scope: (Default/network-WithLossCell/_backbone-_OutputTo32)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/train/amp.py:179, 14~45/        out = self._backbone(*args, **kwargs)/
+  %10(CNode_96) = %1(%3, %9)
+      : (<TypeType, NoShape>, <null>) -> (<null>)
+      #scope: (Default/network-WithLossCell/_backbone-_OutputTo32)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/train/amp.py:180, 15~58/        return F.mixed_precision_cast(mstype.float32, out)/
+  Return(%10)
+      : (<null>)
+      #scope: (Default/network-WithLossCell/_backbone-_OutputTo32)
+      # In file /home/ma-user/anaconda3/envs/MindSpore/lib/python3.11/site-packages/mindspore/train/amp.py:180, 8~58/        return F.mixed_precision_cast(mstype.float32, out)/
+}
+# Order:
+#   1: @mindspore_train_amp__OutputTo32_construct_23:CNode_91{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> ClassMember: 'Namespace:mindspore.train.amp..<_OutputTo32::281467537167312>', [2]: ValueNode<Symbol> _backbone}
+#   2: @mindspore_train_amp__OutputTo32_construct_23:out{[0]: ValueNode<Primitive> DoUnpackCall, [1]: CNode_91, [2]: CNode_92, [3]: CNode_95}
+#   3: @mindspore_train_amp__OutputTo32_construct_23:CNode_87{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> SymbolStr: 'Namespace:mindspore.train.amp', [2]: ValueNode<Symbol> F}
+#   4: @mindspore_train_amp__OutputTo32_construct_23:CNode_88{[0]: ValueNode<Primitive> getattr, [1]: CNode_87, [2]: ValueNode<StringImm> mixed_precision_cast}
+#   5: @mindspore_train_amp__OutputTo32_construct_23:CNode_89{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> SymbolStr: 'Namespace:mindspore.train.amp', [2]: ValueNode<Symbol> mstype}
+#   6: @mindspore_train_amp__OutputTo32_construct_23:CNode_90{[0]: ValueNode<Primitive> getattr, [1]: CNode_89, [2]: ValueNode<StringImm> float32}
+#   7: @mindspore_train_amp__OutputTo32_construct_97:CNode_98{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#   8: @mindspore_train_amp__OutputTo32_construct_23:CNode_96{[0]: CNode_88, [1]: CNode_90, [2]: out}
+#   9: @mindspore_train_amp__OutputTo32_construct_23:CNode_99{[0]: ValueNode<Primitive> Return, [1]: CNode_96}
+
+
+# ===============================================================================================
+# The total of function graphs in evaluation stack: 13/16 (Ignored 3 internal frames).
+# ===============================================================================================
+
+
+# ===============================================================================================
+# The rest function graphs are the following:
+# ===============================================================================================
+No more function graphs.
+

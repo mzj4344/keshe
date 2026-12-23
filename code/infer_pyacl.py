@@ -1,21 +1,11 @@
 # -*- coding: utf-8 -*-
 """Atlas 200I DK A2 板端推理：pyACL 直接加载 OM 模型
 
-为什么用 pyACL 而不是 MindSpore Lite
-    OM 模型是 CANN 的离线模型，板端镜像自带 CANN 运行库和 pyACL，直接用 acl 接口
-    加载即可，不依赖 MindSpore Lite 的 Ascend 后端版本匹配问题，链路最稳。
-    （若组内想用 MindSpore Lite，也可用 mindspore_lite.Model 加 Ascend device 加载 OM，
-      接口不同但指标口径一致。）
-
 用法（板端）
     source /usr/local/Ascend/ascend-toolkit/set_env.sh
-    python3 infer_pyacl.py --model ../out/cnn_shallow_om.om --data ../data
-    python3 infer_pyacl.py --model ../out/cnn_shallow_om.om --data ../data --runs 200 --demo 10
-    python3 infer_pyacl.py --model ../out/cnn_shallow_om.om --bin sample.bin   # 单条 bin 演示
-
-输出
-    板端总体准确率、分 SNR 准确率、时延统计（均值/P50/P99）、吞吐；
-    --demo N 打印前 N 条逐样本结果，用于录制演示视频。
+    python3 infer_pyacl.py --model net_om.om --data data
+    python3 infer_pyacl.py --model net_om.om --data data --runs 200 --demo 10
+    python3 infer_pyacl.py --model net_om.om --bin sample.bin
 """
 import argparse
 import json
@@ -48,30 +38,46 @@ def _check(ret, what):
         raise RuntimeError('%s 失败，错误码 %s' % (what, ret))
 
 
+def _unwrap(ret):
+    """兼容 pyACL 返回值形态：单值 或 (value, ret)"""
+    if isinstance(ret, tuple) and len(ret) == 2:
+        return ret[0], ret[1]
+    return ret, 0
+
+
 class OmModel(object):
     def __init__(self, model_path, device_id=0):
-        _check(acl.init(), 'acl.init')
-        _check(acl.rt.set_device(device_id), 'set_device')
-        self.context, ret = acl.rt.create_context(device_id)
+        ret = acl.init()
+        _check(ret, 'acl.init')
+        ret = acl.rt.set_device(device_id)
+        _check(ret, 'set_device')
+
+        ctx, ret = _unwrap(acl.rt.create_context(device_id))
         _check(ret, 'create_context')
-        self.model_id, ret = acl.mdl.load_from_file(model_path)
+        self.context = ctx
+
+        model_id, ret = _unwrap(acl.mdl.load_from_file(model_path))
         _check(ret, 'load_from_file')
+        self.model_id = model_id
+
         self.desc = acl.mdl.create_desc()
         _check(acl.mdl.get_desc(self.desc, self.model_id), 'get_desc')
 
         # 输入数据集
         self.in_ds = acl.mdl.create_dataset()
         self.in_size = acl.mdl.get_input_size_by_index(self.desc, 0)
-        self.in_buf, ret = acl.rt.malloc(self.in_size, ACL_MEM_MALLOC_HUGE_FIRST)
+        in_buf, ret = _unwrap(acl.rt.malloc(self.in_size, ACL_MEM_MALLOC_HUGE_FIRST))
         _check(ret, 'malloc input')
+        self.in_buf = in_buf
         data = acl.create_data_buffer(self.in_buf, self.in_size)
         _check(acl.mdl.add_dataset_buffer(self.in_ds, data), 'add input buffer')
 
         # 输出数据集
         self.out_ds = acl.mdl.create_dataset()
         self.out_size = acl.mdl.get_output_size_by_index(self.desc, 0)
-        self.out_buf, ret = acl.rt.malloc(self.out_size, ACL_MEM_MALLOC_HUGE_FIRST)
+        out_buf, ret = _unwrap(acl.rt.malloc(self.out_size, ACL_MEM_MALLOC_HUGE_FIRST))
         _check(ret, 'malloc output')
+        self.out_buf = out_buf
         data = acl.create_data_buffer(self.out_buf, self.out_size)
         _check(acl.mdl.add_dataset_buffer(self.out_ds, data), 'add output buffer')
 
@@ -89,7 +95,6 @@ class OmModel(object):
         _check(acl.rt.memcpy(self.in_buf, self.in_size, _ptr(x), x.nbytes,
                              ACL_MEMCPY_HOST_TO_DEVICE), 'memcpy H2D')
         _check(acl.mdl.execute(self.model_id, self.in_ds, self.out_ds), 'execute')
-        # 输出位宽按字节数自动判断（11 类，44 B 为 fp32，22 B 为 fp16）
         dtype = np.float16 if (self.out_size // 11) == 2 else np.float32
         out = np.empty(self.out_size // np.dtype(dtype).itemsize, dtype=dtype)
         _check(acl.rt.memcpy(_ptr(out), out.nbytes, self.out_buf, self.out_size,
@@ -123,8 +128,8 @@ def pct(vals, q):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--model', required=True, help='.om 模型路径')
-    ap.add_argument('--data', default='../data', help='含 X_test.npy / Y_test.npy / S_test.npy 的目录')
-    ap.add_argument('--bin', default='', help='单条输入 bin（1x1x2x128 float32，共 1024 个 float）')
+    ap.add_argument('--data', default='data', help='含 X_test.npy / Y_test.npy / S_test.npy 的目录')
+    ap.add_argument('--bin', default='', help='单条输入 bin（1x1x2x128 float32）')
     ap.add_argument('--runs', type=int, default=200, help='时延测量样本数')
     ap.add_argument('--limit', type=int, default=0, help='只测前 N 条（0 表示整个测试集）')
     ap.add_argument('--demo', type=int, default=0, help='打印前 N 条逐样本结果')
@@ -137,7 +142,6 @@ def main():
     if os.path.exists(os.path.join(args.data, 'meta.json')):
         mods = json.load(open(os.path.join(args.data, 'meta.json'), encoding='utf-8'))['mods']
 
-    # 单条 bin 演示
     if args.bin:
         x = np.fromfile(args.bin, dtype=np.float32).reshape(1, 1, 2, 128)
         t0 = time.perf_counter()
@@ -157,7 +161,6 @@ def main():
         x, y, s = x[:args.limit], y[:args.limit], s[:args.limit]
     x = x.reshape(-1, 1, 2, 128).astype(np.float32)
 
-    # 预热（首帧包含算子初始化，不参与统计）
     for i in range(min(20, x.shape[0])):
         net.infer(x[i:i + 1])
 
