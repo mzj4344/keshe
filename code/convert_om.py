@@ -45,12 +45,28 @@ def file_info(path):
 
 
 def atc_version():
+    # 1) 少数 CANN 版本支持 atc --version
     try:
         r = subprocess.run(['atc', '--version'], capture_output=True, text=True, timeout=15)
         txt = (r.stdout or r.stderr or '').strip()
-        return txt.splitlines()[0] if txt else 'unknown'
+        if r.returncode == 0 and txt and 'unknown' not in txt.lower():
+            return txt.splitlines()[0]
     except Exception:
-        return 'unknown'
+        pass
+    # 2) 大多数 CANN 8.x 的 atc 不认 --version（报 unknown command line flag），
+    #    回退读 toolkit 版本文件；都没有就记 unknown，不影响转换本身
+    for p in ('/usr/local/Ascend/ascend-toolkit/latest/version.cfg',
+              '/usr/local/Ascend/ascend-toolkit/latest/tools/version.cfg',
+              '/usr/local/Ascend/ascend-toolkit/latest/fwkacllib/version.cfg'):
+        try:
+            if os.path.isfile(p):
+                lines = [x.strip() for x in open(p, encoding='utf-8', errors='ignore') if x.strip()]
+                if lines:
+                    return 'CANN ' + lines[0] + ' (from %s)' % p
+        except Exception:
+            pass
+    home = os.environ.get('ASCEND_TOOLKIT_HOME') or os.environ.get('ASCEND_OPP_PATH') or ''
+    return ('CANN @ ' + home) if home else 'unknown'
 
 
 def main():
