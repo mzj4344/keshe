@@ -1,0 +1,9 @@
+$ atc --model=out/cnn_tiny_atc/net.onnx --framework=5 --output=out/cnn_tiny_atc/net_om --soc_version=Ascend310B4 --input_format=NCHW --output_type=FP32 --precision_mode=allow_fp32_to_fp16 --log=error
+
+[stdout]
+ATC start working now, please wait for a moment.
+...........
+ATC run success, welcome to the next use.
+
+[stderr]
+

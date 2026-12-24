@@ -1,0 +1,28 @@
+{
+  "name": "cnn_tiny_atc",
+  "timestamp": "2026-12-24 16:45:45",
+  "host": "notebook-cedc4280-0968-4930-92b0-6f2710d3dd3e",
+  "atc_version": "CANN # version: 1.0 (from /usr/local/Ascend/ascend-toolkit/latest/version.cfg)",
+  "soc_version": "Ascend310B4",
+  "framework": "ONNX (framework=5)",
+  "input_format": "NCHW",
+  "output_type": "FP32",
+  "precision_mode": "allow_fp32_to_fp16",
+  "command": "atc --model=out/cnn_tiny_atc/net.onnx --framework=5 --output=out/cnn_tiny_atc/net_om --soc_version=Ascend310B4 --input_format=NCHW --output_type=FP32 --precision_mode=allow_fp32_to_fp16 --log=error",
+  "onnx": {
+    "path": "out/cnn_tiny_atc/net.onnx",
+    "size_bytes": 209650,
+    "size_kb": 204.7,
+    "md5": "60e78ea584d56b8a889c4849445bb48b"
+  },
+  "om": {
+    "path": "out/cnn_tiny_atc/net_om.om",
+    "size_bytes": 216685,
+    "size_kb": 211.6,
+    "md5": "b0428b9fb9f8b0e7faa25f2d75def7"
+  },
+  "elapsed_s": 75.4,
+  "returncode": 0,
+  "status": "ok",
+  "atc_log": "docs/实验结果/convert_cnn_tiny_atc_atc.log"
+}
