@@ -6,3 +6,5 @@ out/
 *.ckpt
 __pycache__/
 .ipynb_checkpoints/
+!models/**/*.om
+board_env_*.log

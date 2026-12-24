@@ -9,7 +9,9 @@
 
 - 云侧链路已通：仿真数据 → 30 epoch 训练 → ONNX → OM，两个可部署 OM：
   cnn_tiny_atc 216 KB（主用，test_acc 0.2955）、cnn_atc 688 KB（备用）
-- 板端推理还没跑，板子没上电
+- 板端（第 4 部分牵头）：主用 OM 已入库 `models/cnn_tiny_atc/net_om.om`；
+  7041 目前缺 `/dev/devmm_svm`（ACL 报 507033），已转老师/助教处理，板端精度与时延待真机复测，
+  详见 `docs/板端部署记录.md`
 - 真实的 RML2016.10a 还没拿到，先用同结构仿真数据把链路跑通
 
 ## 目录
@@ -17,8 +19,12 @@
 ```
 code/
   main.py            一个文件：生成/切分数据、训练评估、导 ONNX、atc 转 OM、SVM 基线
+  convert_om.py      独立 ONNX -> OM 转换脚本（带转换记录）
   infer_pyacl.py     板端推理，测精度和时延
-docs/实验结果/        各组实验的 metrics 和曲线
+  board_check.sh     板端环境自检（设备节点 / 驱动 / CANN / pyACL）
+models/              板端 OM 模型（白名单入库，见 models/README.md）
+docs/实验结果/        各组实验的 metrics 和曲线、转换记录
+docs/板端部署记录.md  第 4 部分：转换、板端推理、排错与录制计划
 notebooks/           实验记录.ipynb
 data/  out/          数据和产物，不进仓库
 ```
@@ -36,8 +42,12 @@ python code/main.py --step train --arch cnn_tiny_atc --epochs 30
 # SVM 基线（手工特征，用来跟 CNN 对比）
 python code/main.py --step svm
 
-# 板端推理（Atlas 200I DK A2 上）
-python3 code/infer_pyacl.py --model out/cnn_tiny_atc/net_om.om --data data --runs 200 --demo 10
+# 只转 OM（云侧 CANN 环境；不重训，从已有 ONNX 直接转）
+python3 code/convert_om.py --onnx out/cnn_tiny_atc/net.onnx --soc-version Ascend310B4
+
+# 板端环境自检（Atlas 200I DK A2，普通账号可跑） + 推理
+bash code/board_check.sh
+python3 code/infer_pyacl.py --model models/cnn_tiny_atc/net_om.om --data data --runs 200 --demo 10
 ```
 
 ## 说明
