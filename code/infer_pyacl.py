@@ -130,7 +130,7 @@ def main():
     ap.add_argument('--model', required=True, help='.om 模型路径')
     ap.add_argument('--data', default='data', help='含 X_test.npy / Y_test.npy / S_test.npy 的目录')
     ap.add_argument('--bin', default='', help='单条输入 bin（1x1x2x128 float32）')
-    ap.add_argument('--runs', type=int, default=200, help='时延测量样本数')
+    ap.add_argument('--runs', type=int, default=200, help='时延统计样本数（默认 200；0 表示用整个测试集）')
     ap.add_argument('--limit', type=int, default=0, help='只测前 N 条（0 表示整个测试集）')
     ap.add_argument('--demo', type=int, default=0, help='打印前 N 条逐样本结果')
     ap.add_argument('--json-out', default='', help='把板端指标写到 json')
@@ -172,6 +172,8 @@ def main():
         lat.append((time.perf_counter() - t0) * 1000)
         preds[i] = int(logits.argmax())
     total = time.perf_counter() - t_start
+    # 时延统计只用前 --runs 条（默认 200），避免把 3300 条的抖动混进「单次时延」
+    lat_stat = lat[:args.runs] if 0 < args.runs < len(lat) else lat
 
     acc = float((preds == y).mean())
     snr_acc = {}
@@ -181,8 +183,8 @@ def main():
 
     print('=' * 60)
     print('板端测试集准确率 : %.4f  (%d 条)' % (acc, x.shape[0]))
-    print('单次推理时延     : 均值 %.3f ms | P50 %.3f ms | P99 %.3f ms | 最小值 %.3f ms'
-          % (statistics.mean(lat), pct(lat, .5), pct(lat, .99), min(lat)))
+    print('单次推理时延     : 均值 %.3f ms | P50 %.3f ms | P99 %.3f ms | 最小值 %.3f ms（%d 条）'
+          % (statistics.mean(lat_stat), pct(lat_stat, .5), pct(lat_stat, .99), min(lat_stat), len(lat_stat)))
     print('吞吐             : %.1f 样本/s（端到端，含 host-device 拷贝）'
           % (x.shape[0] / total))
     print('分 SNR 准确率    :')
@@ -196,9 +198,9 @@ def main():
 
     if args.json_out:
         json.dump({'model': os.path.basename(args.model), 'acc': acc,
-                   'latency_ms': {'mean': statistics.mean(lat),
-                                  'p50': pct(lat, .5), 'p99': pct(lat, .99),
-                                  'min': min(lat)},
+                   'latency_ms': {'mean': statistics.mean(lat_stat),
+                                  'p50': pct(lat_stat, .5), 'p99': pct(lat_stat, .99),
+                                  'min': min(lat_stat), 'n_latency': len(lat_stat)},
                    'throughput': x.shape[0] / total,
                    'per_snr_acc': snr_acc, 'n': int(x.shape[0])},
                   open(args.json_out, 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
