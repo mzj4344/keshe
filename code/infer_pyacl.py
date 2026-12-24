@@ -2,7 +2,9 @@
 """Atlas 200I DK A2 板端推理：pyACL 直接加载 OM 模型
 
 用法（板端）
-    source /usr/local/Ascend/ascend-toolkit/set_env.sh
+    source /usr/local/Ascend/cann-9.1.0/set_env.sh   # 必须 source 与驱动配套的这套 CANN。
+    # 7041 实测：驱动 25.5.0 只有 /dev/svm0，旧的 ascend-toolkit(7.0.RC1) 找不到 /dev/devmm_svm，
+    # set_device 会返回 507033；换 cann-9.1.0 的 set_env.sh 后 set_device=0。先跑 bash code/board_check.sh 确认。
     python3 infer_pyacl.py --model net_om.om --data data
     python3 infer_pyacl.py --model net_om.om --data data --runs 200 --demo 10
     python3 infer_pyacl.py --model net_om.om --bin sample.bin
@@ -18,7 +20,8 @@ import numpy as np
 try:
     import acl
 except ImportError:
-    raise SystemExit('未找到 acl 模块，先执行：source /usr/local/Ascend/ascend-toolkit/set_env.sh')
+    raise SystemExit('未找到 acl 模块，先 source 与驱动配套的 CANN 环境（7041 上是 /usr/local/Ascend/cann-9.1.0/set_env.sh），'
+                     '可先跑 bash code/board_check.sh 看哪套 CANN 能 set_device=0')
 
 ACL_MEM_MALLOC_HUGE_FIRST = 0
 ACL_MEMCPY_HOST_TO_DEVICE = 1
@@ -34,6 +37,13 @@ def _ptr(arr):
 
 
 def _check(ret, what):
+    """检查返回码。兼容两种 pyACL 形态：
+    - 旧版（CANN 7.x）：直接返回 int 错误码
+    - 新版（CANN 9.x）：有些接口返回 (value/ptr, ret)，错误码是元组最后一个元素
+      （实测 9.1.0 的 create_context / load_from_file / malloc / add_dataset_buffer 都是元组）
+    """
+    if isinstance(ret, tuple):
+        ret = ret[-1]
     if ret != 0:
         raise RuntimeError('%s 失败，错误码 %s' % (what, ret))
 
@@ -55,6 +65,10 @@ class OmModel(object):
         ctx, ret = _unwrap(acl.rt.create_context(device_id))
         _check(ret, 'create_context')
         self.context = ctx
+        try:
+            acl.rt.set_context(ctx)      # 9.x 需要显式设置当前 context；旧版没有也能跑
+        except Exception:
+            pass
 
         model_id, ret = _unwrap(acl.mdl.load_from_file(model_path))
         _check(ret, 'load_from_file')

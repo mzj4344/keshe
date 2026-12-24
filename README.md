@@ -9,9 +9,10 @@
 
 - 云侧链路已通：仿真数据 → 30 epoch 训练 → ONNX → OM，两个可部署 OM：
   cnn_tiny_atc 216 KB（主用，test_acc 0.2955）、cnn_atc 688 KB（备用）
-- 板端（第 4 部分牵头）：主用 OM 已入库 `models/cnn_tiny_atc/net_om.om`；
-  7041 目前缺 `/dev/devmm_svm`（ACL 报 507033），已转老师/助教处理，板端精度与时延待真机复测，
-  详见 `docs/板端部署记录.md`
+- 板端（第 4 部分牵头）已跑通（2026-12-24，7041）：在板 3300 条测试集 acc 0.2691、+18 dB 0.4303、
+  单次推理时延 mean 0.192 ms / P50 0.191 / P99 0.218、吞吐 4785.8 样本/s。
+  之前 507033 的根因是 CANN 环境选错（驱动 25.5.0 用 `/dev/svm0`，要 `source /usr/local/Ascend/cann-9.1.0/set_env.sh`，
+  旧的 `ascend-toolkit` 7.0.RC1 会报 507033），不是驱动坏。详见 `docs/板端部署记录.md`
 - 真实的 RML2016.10a 还没拿到，先用同结构仿真数据把链路跑通
 
 ## 目录
@@ -45,9 +46,12 @@ python code/main.py --step svm
 # 只转 OM（云侧 CANN 环境；不重训，从已有 ONNX 直接转）
 python3 code/convert_om.py --onnx out/cnn_tiny_atc/net.onnx --soc-version Ascend310B4
 
-# 板端环境自检（Atlas 200I DK A2，普通账号可跑） + 推理
+# 板端环境自检（Atlas 200I DK A2，普通账号可跑；会逐个试候选 CANN 环境）
 bash code/board_check.sh
-python3 code/infer_pyacl.py --model models/cnn_tiny_atc/net_om.om --data data --runs 200 --demo 10
+
+# 板端推理（7041 上先 source 与驱动 25.5.0 配套的 CANN；旧 ascend-toolkit 会报 507033）
+source /usr/local/Ascend/cann-9.1.0/set_env.sh
+python3 code/infer_pyacl.py --model out/cnn_tiny_atc/net_om.om --data data --runs 200 --demo 10
 ```
 
 ## 说明

@@ -1,0 +1,217 @@
+
+===== 0. 基本信息 =====
+2026-12-24 17:07:42 CST
+host: davinci-mini  user: HwHiAiUser  id: uid=1000(HwHiAiUser) gid=1000(HwHiAiUser) groups=1000(HwHiAiUser),1101(HwDmUser),1102(HwBaseUser)
+Linux davinci-mini 6.6.0-72.0.0.76.h914.eulerosv2r15.ascend.aarch64 #1 SMP Wed Dec 24 12:38:15 UTC 2025 aarch64 aarch64 aarch64 GNU/Linux
+PRETTY_NAME="Ubuntu 22.04 LTS"
+VERSION_ID="22.04"
+
+===== 1. NPU 设备节点 =====
+ls: cannot access '/dev/devmm_svm': No such file or directory
+ls: cannot access '/dev/hisi_hdc': No such file or directory
+crw-rw---- 1 HwHiAiUser HwHiAiUser 235,   0 Apr  8  2022 /dev/davinci0
+crw-rw---- 1 HwBaseUser HwBaseUser 237,   0 Apr  8  2022 /dev/davinci_manager
+crw-rw---- 1 HwBaseUser HwBaseUser 237,   0 Apr  8  2022 /dev/davinci_manager
+crw-rw---- 1 HwHiAiUser HwHiAiUser 236,   0 Apr  8  2022 /dev/davinci_manager_docker
+crw-rw---- 1 HwHiAiUser HwHiAiUser  10, 123 Apr  8  2022 /dev/svm0
+  [PASS] 内存管理设备节点存在（devmm_svm 或 svm0，新旧驱动二选一）
+  [PASS] 存在 /dev/davinci* 设备节点
+
+===== 2. 驱动模块与内核日志 =====
+--- lsmod（drv/svm/ascend/hdc/devmm） ---
+drv_hsm_efuse          20480  0
+drv_power_off          12288  0
+drv_mem_ctrl           12288  0
+ascend_abl_qos         20480  0
+drv_qos               147456  0
+drv_pngd               53248  0
+drv_jpege              65536  0
+drv_h265e             192512  0
+drv_h264e             172032  0
+drv_hiusbc            155648  0
+drv_vedu               98304  2 drv_h265e,drv_h264e
+drv_venc              344064  3 drv_vedu,drv_h265e,drv_h264e
+drv_rc                126976  1 drv_venc
+drv_vdec              479232  0
+drv_jpegd             102400  0
+drv_vdec_adapt         57344  1 drv_vdec
+drv_vfmw             2293760  2 drv_vdec_adapt,drv_vdec
+vpc                   188416  1 drv_vdec
+drv_vpc               159744  1 vpc
+drv_chnl              233472  3 drv_vedu,drv_jpegd,drv_vpc
+drv_dcc                24576  2 drv_vdec_adapt,drv_vfmw
+udc_core               77824  6 drv_hiusbc,usb_f_rndis,u_ether,usb_f_mass_storage,usb_f_ecm,libcomposite
+drv_dvpp_comm         749568  12 drv_vdec,drv_vedu,drv_jpegd,drv_chnl,drv_h265e,drv_pngd,drv_h264e,drv_vpc,drv_venc,drv_vfmw,vpc,drv_jpege
+drv_xshmem             90112  0
+drv_pm                 12288  0
+drv_lpm_devmng        135168  1 vrd
+drv_lpm_fault          90112  0
+ascend_vdp_hifb       200704  0
+drv_tde               147456  0
+drv_mipi_tx            28672  0
+drv_hdmi              299008  0
+drv_vo                471040  0
+drv_acodec             12288  0
+drv_adec               16384  0
+drv_aenc               40960  0
+drv_ai                118784  0
+drv_ao                122880  0
+drv_aio                86016  4 drv_aenc,drv_ao,drv_adec,drv_ai
+ascend_camera_motionfusion    65536  0
+ascend_camera_gyrodis    69632  0
+drv_dis               147456  0
+drv_gdc               253952  0
+drv_vgs               143360  0
+drv_sensor_i2c         12288  0
+drv_vpss              720896  0
+drv_isp               475136  0
+drv_vi                950272  1 drv_isp
+drv_mipi_rx           143360  1 drv_vi
+drv_dvpp_cmdlist      606208  1
+drv_region            167936  1
+drv_sys               176128  13 drv_vdec,drv_dvpp_comm,drv_vedu,drv_jpegd,drv_chnl,drv_h265e,drv_pngd,drv_h264e,drv_vpc,drv_venc,drv_vfmw,vpc,drv_jpege
+drv_base              159744  38 drv_isp,drv_vpss,drv_tde,drv_mipi_rx,drv_aenc,drv_vgs,drv_vdec_adapt,drv_rc,drv_vdec,drv_dcc,drv_gdc,drv_sensor_i2c,drv_aio,drv_vo,drv_dvpp_comm,drv_vedu,ascend_camera_gyrodis,drv_jpegd,drv_chnl,drv_region,drv_ao,drv_h265e,ascend_camera_motionfusion,drv_pngd,drv_acodec,drv_h264e,drv_adec,ascend_vdp_hifb,drv_vpc,drv_venc,drv_dis,drv_vi,drv_hdmi,drv_vfmw,vpc,drv_ai,drv_sys,drv_jpege
+media_drval            61440  12 drv_base,drv_vdec,drv_dvpp_comm,drv_vedu,drv_jpegd,drv_pngd,drv_vpc,drv_venc,drv_vfmw,vpc,drv_sys,drv_jpege
+drv_osal              348160  40 drv_isp,drv_mipi_tx,drv_vpss,drv_tde,drv_mipi_rx,drv_aenc,drv_vgs,drv_vdec_adapt,drv_rc,drv_base,drv_vdec,drv_dcc,drv_gdc,drv_aio,drv_vo,drv_dvpp_comm,drv_vedu,ascend_camera_gyrodis,drv_jpegd,drv_chnl,drv_region,drv_ao,drv_h265e,ascend_camera_motionfusion,drv_pngd,drv_acodec,drv_h264e,drv_adec,ascend_vdp_hifb,drv_vpc,drv_venc,media_drval,drv_dis,drv_vi,drv_hdmi,drv_vfmw,vpc,drv_ai,drv_sys,drv_jpege
+ts_agent               36864  1 drv_dvpp_cmdlist
+drv_soc_misc          126976  0
+drv_memory            126976  0
+drv_upgrade            65536  0
+drv_ts                 28672  0
+drv_log               110592  2
+ascend_xsmem          217088  1 media_drval
+drv_prof              421888  0
+drv_platform          667648  0
+ascend_soc_platform    32768  0
+ascend_trs_mia_adapt   106496  0
+ascend_trs_pm_adapt   716800  22 drv_log,ascend_trs_mia_adapt,ts_agent,drv_platform,drv_prof
+ascend_trs_core       348160  2 ascend_trs_mia_adapt,ascend_trs_pm_adapt
+ascend_event_sched    360448  2 ascend_trs_core,media_drval
+ascend_trs_nvme_chan   135168  9 ascend_event_sched,drv_vpss,ascend_trs_core,drv_log,ascend_trs_mia_adapt,drv_platform,media_drval,ascend_trs_pm_adapt,drv_prof
+ascend_trs_id_allocator   380928  4 ascend_trs_nvme_chan,ascend_trs_core,ascend_trs_mia_adapt,ascend_trs_pm_adapt
+ascend_trs_id_pool     36864  3 ascend_trs_mia_adapt,drv_platform,ascend_trs_pm_adapt
+ascend_trs_stars      139264  1 ascend_trs_pm_adapt
+drv_mttcan            155648  0
+drv_ipcm               61440  3 drv_vdec_adapt,drv_dcc
+drv_dp_proc_mng        32768  0
+drv_soft_fault         36864  0
+can_dev                45056  1 drv_mttcan
+ascend_lpm             61440  0
+drv_e2prom             20480  0
+ascend_qos             57344  11 drv_vpss,drv_hiusbc,drv_vgs,hclgeplf,ascend_abl_qos,drv_gdc,drv_qos,drv_vo,drv_platform,media_drval,drv_vi
+drv_subsys_fault       40960  0
+drv_devmng            372736  22 ascend_event_sched,drv_memory,ascend_trs_core,drv_log,ascend_trs_stars,drv_lpm_devmng,drv_platform,media_drval,drv_ts,drv_soc_misc,ascend_trs_pm_adapt,drv_dp_proc_mng,ascend_xsmem,drv_prof
+ascend_dms_mng         12288  0
+ascend_dms_smf        286720  15 drv_isp,drv_memory,drv_mipi_rx,hsm_ras,drv_soft_fault,hclgeplf,drv_lpm_fault,drv_log,drv_aio,drv_platform,media_drval,drv_soc_misc,drv_vi,drv_devmng,drv_subsys_fault
+drv_fpdc               32768  8 drv_isp,drv_memory,drv_lpm_fault,ascend_dms_smf,drv_platform,media_drval,drv_soc_misc,drv_subsys_fault
+ascend_virtmng_dev    212992  7 ascend_event_sched,ascend_trs_mia_adapt,drv_qos,media_drval,ascend_qos,drv_devmng,drv_prof
+drv_pkicms             61440  1 drv_upgrade
+ascend_trs_tsmng       57344  3 drv_platform,ascend_trs_pm_adapt,drv_devmng
+ascend_dms_dtm         36864  11 drv_memory,hsm_ras,drv_soft_fault,drv_lpm_fault,ascend_dms_smf,drv_aio,drv_platform,media_drval,drv_soc_misc,drv_vi,drv_devmng
+drv_icm                32768  10 drv_memory,ascend_trs_tsmng,drv_lpm_fault,drv_log,drv_lpm_devmng,drv_platform,media_drval,ascend_virtmng_dev,ascend_lpm,drv_devmng
+ipc_drv                69632  2 drv_icm,drv_platform
+drv_serdes            118784  1 drv_pm
+drv_pcierc_sr          65536  0
+ascend_urd             40960  29 drv_memory,drv_soft_fault,ascend_dms_smf,drv_lpm_devmng,drv_mttcan,media_drval,drv_soc_misc,ascend_trs_pm_adapt,ascend_qos,ascend_lpm,drv_devmng
+drv_dfm                28672  2 drv_platform,drv_devmng
+ascend_soc_resmng      73728  12 ascend_soc_platform,ascend_event_sched,drv_memory,drv_log,ascend_trs_stars,ascend_trs_mia_adapt,drv_platform,ascend_virtmng_dev,ascend_trs_id_pool,ascend_trs_pm_adapt,ascend_lpm,drv_prof
+drv_ascend_devmng      28672  0
+drv_user_cfg           98304  10 ascend_event_sched,drv_pkicms,drv_lpm_devmng,drv_mttcan,drv_platform,drv_soc_misc,ascend_virtmng_dev,ascend_urd,drv_upgrade,drv_devmng
+drv_ascend_ctl         24576  0
+ascend_hsm_tpm         20480  0
+hsm_heartbeat          20480  2 drv_platform,media_drval
+hsm_flash              24576  4 drv_user_cfg,drv_qos,drv_upgrade,drv_serdes
+hsm_firmware_update    32768  3 drv_pkicms,drv_upgrade,drv_devmng
+drv_spi_uniform        40960  0
+drv_i2c_uniform        40960  4
+drv_gpio_uniform       36864  0
+drv_sys_ctrl_uniform    12288  0
+mntn_bbox             278528  11 hsm_ras,hclgeplf,drv_lpm_fault,tzdriver,hsm_heartbeat,drv_platform,media_drval,drv_dfm,drv_devmng
+dbl_chip_config        49152  8 drv_log,drv_platform,media_drval,ascend_virtmng_dev,ascend_trs_pm_adapt,drv_devmng,ascend_xsmem,drv_prof
+dbl_runenv_config      20480  5 ascend_dms_smf,ascend_virtmng_dev,ascend_urd,ascend_trs_pm_adapt,drv_devmng
+dbl_board_config       16384  13 ascend_trs_core,drv_lpm_fault,drv_log,drv_lpm_devmng,mntn_bbox,drv_platform,drv_soc_misc,ascend_virtmng_dev,ascend_trs_pm_adapt,ascend_lpm,drv_devmng,drv_subsys_fault
+ascend_uda             98304  32 ascend_event_sched,drv_memory,ascend_trs_tsmng,drv_soft_fault,ascend_trs_nvme_chan,ascend_trs_core,drv_lpm_fault,ascend_dms_smf,drv_log,ascend_trs_stars,ascend_trs_mia_adapt,drv_qos,drv_lpm_devmng,ts_agent,drv_platform,media_drval,drv_soc_misc,ascend_virtmng_dev,ascend_trs_id_pool,ascend_trs_pm_adapt,ascend_lpm,drv_devmng,drv_dp_proc_mng,drv_subsys_fault,drv_prof
+drv_davinci_intf       61440  65 ascend_event_sched,drv_soft_fault,ascend_trs_core,ascend_uda,ascend_urd,drv_devmng,drv_dp_proc_mng,ascend_xsmem
+ascend_kernel_open_adapt    61440  16 ascend_event_sched,ascend_trs_id_allocator,ascend_trs_nvme_chan,ascend_trs_core,dbl_dev_identity,ascend_dms_smf,ascend_uda,ts_agent,dbl_algorithm,ascend_trs_pm_adapt,drv_devmng,drv_dp_proc_mng,ascend_xsmem,dbl_runenv_config,drv_davinci_intf,drv_dvpp_cmdlist
+ascend_kernel_adapt    45056  27 ascend_event_sched,ipc_drv,ascend_trs_id_allocator,drv_user_cfg,ascend_trs_tsmng,drv_soft_fault,ascend_trs_nvme_chan,drv_icm,ascend_trs_core,drv_pkicms,ascend_dms_smf,drv_log,ascend_uda,ascend_trs_mia_adapt,ascend_dms_dtm,mntn_bbox,drv_platform,drv_soc_misc,ascend_virtmng_dev,ascend_trs_id_pool,drv_upgrade,ascend_trs_pm_adapt,drv_devmng,drv_dp_proc_mng,ascend_xsmem,drv_prof,drv_davinci_intf
+svm                    45056  6 drv_isp,drv_vpss,drv_osal,drv_vi,ascend_trs_pm_adapt,drv_davinci_intf
+ascend_bootdot         12288  18 drv_mipi_tx,ipc_drv,drv_vpss,drv_tde,drv_mipi_rx,drv_vgs,hclgeplf,drv_gdc,drv_qos,drv_vo,drv_mttcan,drv_platform,drv_vi,drv_hdmi,drv_serdes,drv_pcierc_sr
+ksecurec               24576  104 ascend_event_sched,drv_i2c_uniform,drv_isp,drv_mipi_tx,drv_power_off,drv_memory,ipc_drv,drv_vpss,drv_tde,drv_mipi_rx,ascend_trs_id_allocator,drv_aenc,hsm_ras,drv_hiusbc,drv_vgs,drv_fpdc,svm,drv_user_cfg,ascend_trs_tsmng,hsm_flash,ascend_bootdot,drv_soft_fault,drv_vdec_adapt,drv_rc,hclgeplf,drv_base,ascend_abl_qos,drv_vdec,ascend_trs_nvme_chan,drv_dcc,drv_icm,ascend_trs_core,drv_hsm_efuse,drv_lpm_fault,drv_pkicms,ascend_hsm_tpm,drv_osal,ascend_dms_smf,drv_log,drv_gdc,ascend_trs_stars,dbl_board_config,ascend_uda,ascend_trs_mia_adapt,drv_qos,drv_sensor_i2c,drv_aio,drv_vo,ascend_dms_dtm,drv_lpm_devmng,drv_e2prom,drv_dvpp_comm,drv_vedu,hns3,mntn_bbox,dbl_chip_config,ascend_camera_gyrodis,drv_jpegd,tzdriver,drv_chnl,drv_region,drv_mttcan,hsm_firmware_update,drv_ao,drv_h265e,ascend_camera_motionfusion,hsm_heartbeat,drv_pngd,drv_platform,drv_acodec,drv_h264e,drv_adec,drv_ipcm,ascend_vdp_hifb,drv_vpc,drv_venc,drv_dfm,drv_dis,drv_soc_misc,drv_vi,drv_hdmi,ascend_virtmng_dev,ascend_urd,ascend_trs_id_pool,drv_upgrade,ascend_trs_pm_adapt,ascend_qos,drv_vfmw,ascend_lpm,vpc,drv_serdes,drv_devmng,drv_dp_proc_mng,ascend_xsmem,drv_subsys_fault,drv_prof,drv_ai,drv_pcierc_sr,drv_davinci_intf,drv_sys,sysmonitor,drv_ascend_ctl,drv_dvpp_cmdlist,drv_jpege
+uio_pdrv_genirq        16384  0
+--- /proc/devices（devmm/svm/davinci） ---
+236 hisi_davinci_intf
+237 hisi_davinci_intf
+--- dmesg 末尾 20 行（无权限时可能为空） ---
+[603235.859574] [ascend] [devdrv] [devdrv_bind_hostpid 990] <python3:3549040,3549040> Bind pid success. (host_pid=3549040; dev_tgid=3549040; cp_type=1; dev_id=0; vfid=0; mode=1; master_location=1)
+[603235.860070] [ascend] [event_sched] [esched_drv_map_host_dev_pid 213] <python3:3549040:3549040:0> Show details. (pid=3549040; dev_id=0; vfid=0; cp_type=0; host_pid=3549040)
+[603235.860146] [ascend] [event_sched] [topic_sched_config_pid 186] <python3:3549040:3549040:0> Add pid mapping table entry. (vfid=0; host_pid=3549040; table_id=0)
+[603235.860153] [ascend] [event_sched] [topic_sched_config_pid 200] <python3:3549040:3549040:0> Update pid mapping table entry. (vfid=0; host_pid=3549040; table_id=0; pid_type=2; pid=3549040)
+[603235.860161] [ascend] [event_sched] [topic_sched_config_pid 200] <python3:3549040:3549040:0> Update pid mapping table entry. (vfid=0; host_pid=3549040; table_id=0; pid_type=3; pid=3549040)
+[603235.899247] [ascend] [xsmem] [sp_inst_create 217] <python3:3549040> Add task success. (pid=3549040; sp_id=100001)
+[603235.899269] [ascend] [xsmem] [xsmem_pool_create 822] <python3:3549040> create pool id 7
+[603235.899275] [ascend] [xsmem] [ioctl_xsmem_pool_register 1108] <python3:3549040> Xsmem pool register success. (pool_name=private_buff_grp_3549040_18446462739441117056; id=7; algo=1; size=0)
+[603235.899353] [ascend] [xsmem] [sp_perm_add 264] <python3:3549040> Sp_perm_add. (proc=python3; tgid=3549040; current_pid=3549040; add_task_pid=3549040; sp_id=100001; ctrl_sp_id=100001)
+[603239.792902] [ascend] [devdrv] [devdrv_manager_process_sign_release 2153] <python3:3549040,3549040> Destroy master pid ctx when proc exit. (hostpid=3549040; devpid=3549040)
+[603239.792964] [ascend] [devdrv] [devdrv_manager_process_sign_release 2169] <python3:3549040,3549040> Release slave pid. (hostpid=3549040; devpid=3549040; cp1_pid=3549040; cp2_pid=3549040; dev_only_pid=0; qs_pid=0; hccp_pid=0; user=0; chip_id=0; vfid=0).
+[603239.793352] [ascend] [event_sched] [sched_wait_for_publish_event 1162] <drv_event_proc:3549040:3549062:0> Show warning details. (pid=3549040; gid=32; tid=0; ret=-512)
+[603239.793563] [ascend] [ascend_dev] [drv_ascend_add_release_list_all 1043] <drv_event_proc:3549040,3549062> Add release list success. (TSDRV[3549040] uda[3549040] DP_PROC_MNG[3549040] TSDRV_MMAP[3549040] XSMEM[3549040] )
+[603239.793655] [ascend] [trs_drv] [trs_proc_release 865] <drv_event_proc:3549040:3549062:0> Res leak. (pid=3549040; devid=0; tsid=0)
+[603239.793824] [ascend] [event_sched] [topic_sched_del_host_pid 248] <davinci_sub_rec:3549126:3549126:3> Del pid mapping table entry. (vfid=0; host_pid=3549040; table_id=0; pid=3549040)
+[603239.905975] [ascend] [xsmem] [xsmem_release 2242] <drv_event_proc:3549040> <drv_event_proc:3549040,3549062> task 3549040 release
+[603239.905994] [ascend] [xsmem] [xsmem_release 2249] <drv_event_proc:3549040> Release. (pid=3549040; pool_id=7; task_id=0; refcnt=2; task_alloc_peak_size=17653760; pool_alloc_peak_size=17653760)
+[603239.907803] [ascend] [xsmem] [xsmem_pool_unregister 910] <drv_event_proc:3549040> pool_id 7 unregister, refcnt 1
+[603239.907814] [ascend] [xsmem] [xsmem_pool_delete 829] <drv_event_proc:3549040> delete pool name private_buff_grp_3549040_18446462739441117056 pool id 7
+[603240.085620] svm: svm process clean slot 2
+
+===== 3. CANN 环境 =====
+/usr/local/Ascend/ascend-toolkit
+/usr/local/Ascend/cann
+/usr/local/Ascend/cann-9.1.0
+/usr/local/Ascend/driver
+/usr/local/Ascend/firmware
+/usr/local/Ascend/include
+/usr/local/Ascend/mxVision
+/usr/local/Ascend/mxVision-5.0.RC3
+/usr/local/Ascend/thirdpart
+--- 安装的 CANN 组件 / 版本 ---
+/usr/local/Ascend/ascend-toolkit/latest: runtime_running_version=[7.0.0.5.242:7.0.RC1]
+驱动: Version=25.5.0
+Firmware_Install_Type=full
+Firmware_Install_Path_Param=/usr/local/Ascend
+UserName=HwHiAiUser
+UserGroup=HwHiAiUser
+Driver_Install_Path_Param=/var/davinci
+Driver_Install_For_All=no
+Driver_Install_Mode=normal
+Driver_Install_Type=full
+--- npu-smi info ---
++--------------------------------------------------------------------------------------------------------+
+| npu-smi 25.5.0                                   Version: 25.5.0                                       |
++-------------------------------+-----------------+------------------------------------------------------+
+| NPU     Name                  | Health          | Power(W)     Temp(C)           Hugepages-Usage(page) |
+| Chip    Device                | Bus-Id          | AICore(%)    Memory-Usage(MB)                        |
++===============================+=================+======================================================+
+| 0       310B4                 | OK              | 7.3          47                0     / 0             |
+| 0       0                     | NA              | 0            1664 / 3513                             |
++===============================+=================+======================================================+
+  [PASS] npu-smi info 可执行
+
+===== 4. pyACL / python =====
+Python 3.10.12
+（默认环境未 source set_env 时 import acl 会失败，属正常，看 4.1 的逐个尝试结果）
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'acl'
+--- 相关环境变量 ---
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin
+
+===== 4.1 逐个尝试候选 CANN 环境（看哪个 set_device 能成功） =====
+  /usr/local/Ascend/cann-9.1.0/set_env.sh -> set_device=0
+  /usr/local/Ascend/cann/set_env.sh -> set_device=0
+  /usr/local/Ascend/ascend-toolkit/set_env.sh -> set_device=507033
+  [PASS] 可用 CANN 环境: /usr/local/Ascend/cann-9.1.0/set_env.sh（后续命令先 source 它）
+
+===== 5. 小结 =====
+PASS=4  FAIL=0
+日志已保存: /home/HwHiAiUser/board_env.log
+结论：环境检查全部通过。后续先执行：source /usr/local/Ascend/cann-9.1.0/set_env.sh
+      再跑板端推理冒烟：python3 code/infer_pyacl.py --model models/cnn_tiny_atc/net_om.om --data data --runs 50 --limit 100 --demo 3
