@@ -26,13 +26,19 @@ code/
 models/              板端 OM 模型（白名单入库，见 models/README.md）
 docs/实验结果/        各组实验的 metrics 和曲线、转换记录
 docs/板端部署记录.md  第 4 部分：转换、板端推理、排错与录制计划
+docs/真实数据说明.md  真实 RML2016.10a 测试分片（Release data-v1）下载、校验与用法
 notebooks/           实验记录.ipynb
-data/  out/          数据和产物，不进仓库
+code/check_real_data.py  校验真实测试分片（形状/类别/SNR/功率归一化/sha256）
+data/  out/          数据和产物，不进仓库（真实 test 分片 34MB 放 Release `data-v1`）
 ```
 
 ## 怎么跑
 
 ```bash
+# 真实测试集（RML2016.10a test 33000 条）：GitHub Release `data-v1` 的 4 个附件，
+# 下载到任意目录后校验：python code/check_real_data.py --data data_real --sha256
+# （详见 docs/真实数据说明.md）
+
 # 数据：没有真实 pkl 时先生成仿真数据再切分；拿到真实 pkl 就加 --pkl 路径
 python code/main.py --step data
 python code/main.py --step data --pkl RML2016.10a_dict.pkl
