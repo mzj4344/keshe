@@ -88,5 +88,6 @@ if [ "$FAIL" -gt 0 ]; then
   exit 1
 fi
 echo "结论：环境检查全部通过。后续先执行：source ${GOOD_ENV:-/usr/local/Ascend/ascend-toolkit/set_env.sh}"
-echo "      再跑板端推理冒烟：python3 code/infer_pyacl.py --model models/cnn_tiny_atc/net_om.om --data data --runs 50 --limit 100 --demo 3"
+echo "      再跑板端推理冒烟：python3 code/infer_pyacl.py --model models/cnn_b/net_om.om --data data --runs 50 --limit 100 --demo 3"
+echo "      （若板上只有旧模型，把 --model 换回 models/cnn_tiny_atc/net_om.om）"
 exit 0

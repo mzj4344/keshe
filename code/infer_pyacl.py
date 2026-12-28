@@ -10,6 +10,7 @@
     python3 infer_pyacl.py --model net_om.om --bin sample.bin
 """
 import argparse
+import hashlib
 import json
 import os
 import statistics
@@ -26,6 +27,15 @@ except ImportError:
 ACL_MEM_MALLOC_HUGE_FIRST = 0
 ACL_MEMCPY_HOST_TO_DEVICE = 1
 ACL_MEMCPY_DEVICE_TO_HOST = 2
+
+
+def md5sum(path, chunk=1 << 20):
+    """模型文件 md5：写进 json，区分同一模型的不同 OM（FP16 主用 / FP32 对照）"""
+    h = hashlib.md5()
+    with open(path, 'rb') as f:
+        for b in iter(lambda: f.read(chunk), b''):
+            h.update(b)
+    return h.hexdigest()
 
 
 def _ptr(arr):
@@ -211,12 +221,19 @@ def main():
                   % (i, mods[int(y[i])], mods[int(preds[i])], int(s[i]), lat[i]))
 
     if args.json_out:
-        json.dump({'model': os.path.basename(args.model), 'acc': acc,
+        out_dir = os.path.dirname(os.path.abspath(args.json_out))
+        if out_dir:
+            os.makedirs(out_dir, exist_ok=True)
+        json.dump({'model': os.path.basename(args.model),
+                   'model_md5': md5sum(args.model),
+                   'model_bytes': os.path.getsize(args.model),
+                   'data': args.data, 'limit': int(args.limit), 'n': int(x.shape[0]),
+                   'acc': acc,
                    'latency_ms': {'mean': statistics.mean(lat_stat),
                                   'p50': pct(lat_stat, .5), 'p99': pct(lat_stat, .99),
                                   'min': min(lat_stat), 'n_latency': len(lat_stat)},
                    'throughput': x.shape[0] / total,
-                   'per_snr_acc': snr_acc, 'n': int(x.shape[0])},
+                   'per_snr_acc': snr_acc},
                   open(args.json_out, 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
         print('已写出', args.json_out)
 

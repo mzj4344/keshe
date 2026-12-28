@@ -158,7 +158,8 @@ def main():
         print('[ok] OM: %s  %.1f KB  md5=%s  用时 %.1fs' %
               (om_path, meta['om']['size_kb'], meta['om']['md5'], elapsed))
         print('[ok] 记录: %s' % meta_path)
-        print('[tip] 上板前把 OM 放到 models/%s/net_om.om，并在 models/README.md 更新 md5' % name)
+        arch = os.path.basename(os.path.dirname(os.path.abspath(out_prefix))) or name
+        print('[tip] 作为上板主用 OM 时放到 models/%s/net_om.om，并在 models/README.md 更新 md5' % arch)
         return 0
     print('[error] atc 转换失败（rc=%s，%.1fs），最后 1200 字符输出：' % (rc, elapsed))
     print((stderr or stdout)[-1200:])

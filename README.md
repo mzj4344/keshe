@@ -7,13 +7,15 @@
 
 ## 现在到哪一步
 
-- 云侧链路已通：仿真数据 → 30 epoch 训练 → ONNX → OM，两个可部署 OM：
-  cnn_tiny_atc 216 KB（主用，test_acc 0.2955）、cnn_atc 688 KB（备用）
-- 板端（第 4 部分牵头）已跑通（2026-12-24，7041）：在板 3300 条测试集 acc 0.2691、+18 dB 0.4303、
-  单次推理时延 mean 0.192 ms / P50 0.191 / P99 0.218、吞吐 4785.8 样本/s。
-  之前 507033 的根因是 CANN 环境选错（驱动 25.5.0 用 `/dev/svm0`，要 `source /usr/local/Ascend/cann-9.1.0/set_env.sh`，
-  旧的 `ascend-toolkit` 7.0.RC1 会报 507033），不是驱动坏。详见 `docs/板端部署记录.md`
-- 真实的 RML2016.10a 还没拿到，先用同结构仿真数据把链路跑通
+- 交付主模型 **cnn_b**（C，真实 RML2016.10a 训练）：真实 test 33,000 条 **test_acc 0.6088**（≥8 dB 0.9145、0 dB 0.8782），
+  ONNX 已入库 `models/cnn_b/net.onnx`（640,949 B，md5 `d2a9b339…`）；**OM 待转、板端待实测**（第 4 部分下一步）
+- 旧链路（仿真集）已跑通：cnn_tiny_atc 云侧 0.2955 → OM 216 KB（`models/cnn_tiny_atc/net_om.om`）、
+  cnn_atc 688 KB（备用）；板端（第 4 部分牵头，2026-12-24，7041）在 3300 条仿真集 acc 0.2691、+18 dB 0.4303、
+  时延 mean 0.192 ms / P50 0.191 / P99 0.218、吞吐 4785.8 样本/s；
+  之前 507033 的根因是 CANN 环境选错（驱动 25.5.0 用 `/dev/svm0`，要 `source /usr/local/Ascend/cann-9.1.0/set_env.sh`），
+  不是驱动坏。详见 `docs/板端部署记录.md`
+- 真实测试分片（33,000 条：`X/Y/S_test.npy` + `meta.json`）还没随 Release `data-v1` 分发（附件待补）；
+  C 的真实集指标见 `docs/实验结果/cnn_b_real_metrics.json`
 
 ## 目录
 
@@ -52,11 +54,23 @@ python code/main.py --step svm
 # 只转 OM（云侧 CANN 环境；不重训，从已有 ONNX 直接转）
 python3 code/convert_om.py --onnx out/cnn_tiny_atc/net.onnx --soc-version Ascend310B4
 
+# 主模型 cnn_b 转 OM（真实集）：输出 models/cnn_b/net_om.om + docs/实验结果/convert_cnn_b.json
+python3 code/convert_om.py --onnx models/cnn_b/net.onnx --soc-version Ascend310B4 \
+    --out models/cnn_b/net_om --name cnn_b
+
+# G 的 R1/R2 归因对照：同模型 FP32 执行（must_keep_origin_dtype）
+python3 code/convert_om.py --onnx models/cnn_b/net.onnx --soc-version Ascend310B4 \
+    --precision_mode must_keep_origin_dtype \
+    --out models/cnn_b/net_om_origin --name cnn_b_origin
+
 # 板端环境自检（Atlas 200I DK A2，普通账号可跑；会逐个试候选 CANN 环境）
 bash code/board_check.sh
 
 # 板端推理（7041 上先 source 与驱动 25.5.0 配套的 CANN；旧 ascend-toolkit 会报 507033）
 source /usr/local/Ascend/cann-9.1.0/set_env.sh
+# 主模型 cnn_b（真实测试集 data_real，33,000 条；OM 转好后）
+python3 code/infer_pyacl.py --model models/cnn_b/net_om.om --data data_real --runs 200 --demo 10
+# 旧仿真集口径（cnn_tiny_atc）
 python3 code/infer_pyacl.py --model out/cnn_tiny_atc/net_om.om --data data --runs 200 --demo 10
 ```
 
@@ -65,4 +79,6 @@ python3 code/infer_pyacl.py --model out/cnn_tiny_atc/net_om.om --data data --run
 - 数据集 640 MB、切出来的 npy 也有几十 MB，都没进仓库，要用自己下或者问组里要。
 - 远程开发板是第 7 组那台（7041），入口和账号看课程通知，不写在仓库里。
 - `--arch` 现在有这几个：`cnn_shallow`（论文结构，转 OM 失败）、
-  `cnn_atc`（转 OM 备用）、`cnn_tiny_atc`（上板主用）、`cnn_tiny` / `mlp`（对比用）。
+  `cnn_atc`（转 OM 备用）、`cnn_tiny_atc`（旧主用，仿真集）、`cnn_tiny` / `mlp`（对比用）。
+- 主模型 `cnn_b` 不在 `main.py` 里：训练/导出用 `code/train_c3.py --arch cnn_b ... --export`
+  （交付 ONNX 来自 C 的真实集训练，见 `docs/给成员D的交接内容.md`）。

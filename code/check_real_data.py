@@ -118,7 +118,9 @@ def main():
             print('  - ' + e)
         return 1
     print('PASS：这就是 cnn_b 训练/评估用的那份真实测试集（33000 条，与云侧 test_acc 0.6088 同源）。')
-    print('下一步（板端）：python3 code/infer_pyacl.py --model models/cnn_b/net_om.om --data %s --runs 200 --demo 10' % args.data)
+    print('下一步（板端 7041）：')
+    print('  source /usr/local/Ascend/cann-9.1.0/set_env.sh')
+    print('  python3 code/infer_pyacl.py --model models/cnn_b/net_om.om --data %s --runs 200 --demo 10' % args.data)
     return 0
 
 
