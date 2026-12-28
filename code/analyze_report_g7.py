@@ -21,9 +21,11 @@ import numpy as np
 import pandas as pd
 from matplotlib import font_manager
 
+# 路径约定：脚本位于仓库 code/，从仓库根目录运行（python code/analyze_report_g7.py）时
+# ROOT = 仓库根目录；也兼容原先「G任务_量化评估/code」的独立目录布局。
 ROOT = Path(__file__).resolve().parent.parent
-# 仓库内运行时上级目录即仓库；独立目录运行时为同级 repo/
-REPO = ROOT.parent / 'repo' if (ROOT.parent / 'repo' / 'models').exists() else ROOT.parent
+REPO = ROOT if (ROOT / 'models' / 'cnn_b').exists() else (
+    ROOT.parent / 'repo' if (ROOT.parent / 'repo' / 'models').exists() else ROOT)
 EVAL = ROOT / 'out' / 'g7_quant_eval'
 TAB = EVAL / 'tables'
 FIG = EVAL / 'charts'

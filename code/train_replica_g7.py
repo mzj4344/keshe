@@ -10,8 +10,8 @@
   同分布模型，作为「同分布辅助对照」，专门用来测 FP32→FP16/INT8 的精度敏感度。
 - 该模型不是上板交付物，只作量化敏感度对照；上板口径仍以 D 的 board_cnn_tiny_atc.json 为准。
 
-用法：
-    python train_replica_g7.py --data synth_data --out out/replica --epochs 30 --seed 2026
+用法（在仓库根目录运行）：
+    python code/train_replica_g7.py --data synth_data --out out/replica --epochs 30 --seed 2026
 """
 import argparse
 import json

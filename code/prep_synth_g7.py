@@ -10,8 +10,8 @@
     python code/main.py --step data --per-block 120 --max-per-block 100 --seed 2026
   产出 train 15400 / val 3300 / test 3300，并校验 test 是否与板端包 3300 条逐元素一致。
 
-用法：
-    python prep_synth_g7.py --out synth_data
+用法（在仓库根目录运行）：
+    python code/prep_synth_g7.py --out synth_data
 """
 import argparse
 import os

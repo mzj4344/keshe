@@ -8,30 +8,43 @@
 ## 现在到哪一步
 
 - 交付主模型 **cnn_b**（C，真实 RML2016.10a 训练）：真实 test 33,000 条 **test_acc 0.6088**（≥8 dB 0.9145、0 dB 0.8782），
-  ONNX 已入库 `models/cnn_b/net.onnx`（640,949 B，md5 `d2a9b339…`）；**OM 待转、板端待实测**（第 4 部分下一步）
-- 旧链路（仿真集）已跑通：cnn_tiny_atc 云侧 0.2955 → OM 216 KB（`models/cnn_tiny_atc/net_om.om`）、
-  cnn_atc 688 KB（备用）；板端（第 4 部分牵头，2026-12-24，7041）在 3300 条仿真集 acc 0.2691、+18 dB 0.4303、
+  ONNX 已入库 `models/cnn_b/net.onnx`（640,949 B，md5 `d2a9b339…`）；**OM 已转好** `models/cnn_b/net_om.om`
+  （447,279 B，md5 `333f7041…`，12-28 ModelArts ATC，98.8 s）。12-28 在 7041 板上用旧仿真集 3300 条冒烟：
+  板端 0.1576 = 云侧 ONNX 0.1576（OM 无可见掉点），时延 mean 0.197 / P99 0.302 ms，吞吐 4981.6 样本/s；
+  真实测试分片未到，真实集板端精度待测。同模型纯 FP32 对照 OM（`must_keep_origin_dtype`）在 310B 上转不出来：
+  `MaxPoolV3` 仅支持 FP16 输入（`EZ3002`），负结果留证 `docs/实验结果/convert_cnn_b_origin.json`
+- 旧链路（仿真集）已跑通：cnn_tiny_atc 云侧 0.2955 → OM 216 KB（`models/cnn_tiny_atc/net_om.om`，另有
+  12-24 重转的 216,685 B 版见 `models/README.md` 备注）、cnn_atc 688 KB（备用，转换产物未入库）；板端（第 4 部分牵头，2026-12-24，7041）在 3300 条仿真集 acc 0.2691、+18 dB 0.4303、
   时延 mean 0.192 ms / P50 0.191 / P99 0.218、吞吐 4785.8 样本/s；
   之前 507033 的根因是 CANN 环境选错（驱动 25.5.0 用 `/dev/svm0`，要 `source /usr/local/Ascend/cann-9.1.0/set_env.sh`），
   不是驱动坏。详见 `docs/板端部署记录.md`
 - 真实测试分片（33,000 条：`X/Y/S_test.npy` + `meta.json`）还没随 Release `data-v1` 分发（附件待补）；
   C 的真实集指标见 `docs/实验结果/cnn_b_real_metrics.json`
+- 板端演示视频按 `docs/板端部署记录.md` §6 的录制流程（7041 上 `cnn_tiny_atc` + 仿真 3300 条，逐条 ssh 命令）录制
 
 ## 目录
 
 ```
 code/
-  main.py            一个文件：生成/切分数据、训练评估、导 ONNX、atc 转 OM、SVM 基线
+  main.py            一个文件：生成/切分数据、训练评估、导 ONNX、atc 转 OM、SVM 基线（B/E 链路）
+  train_c3.py        cnn_b 训练（MindSpore；--export 训练后自动导 ONNX）
+  export_c3.py       cnn_b 单独导出 ONNX；verify_onnx_c3.py 用 onnxruntime 复核 ONNX 精度
+  ablation_f6.py     12 组消融（F）；summarize_ablation_f6.py 汇总制表
+  prep_synth_g7.py   复现仿真数据（G）；train_replica_g7.py 同分布复现模型
+  quant_eval_g7.py   7 种精度方案量化评估（G）；analyze_report_g7.py 汇总制表绘图
+  svm_baseline.py    SVM 基线（E）
   convert_om.py      独立 ONNX -> OM 转换脚本（带转换记录）
   infer_pyacl.py     板端推理，测精度和时延
   board_check.sh     板端环境自检（设备节点 / 驱动 / CANN / pyACL）
+  check_real_data.py 校验真实测试分片（形状/类别/SNR/功率归一化/sha256）
 models/              板端 OM 模型（白名单入库，见 models/README.md）
-docs/实验结果/        各组实验的 metrics 和曲线、转换记录
+docs/实验结果/        各组实验的 metrics 和曲线、转换记录、f6_ablation/
 docs/板端部署记录.md  第 4 部分：转换、板端推理、排错与录制计划
 docs/真实数据说明.md  真实 RML2016.10a 测试分片（Release data-v1）下载、校验与用法
 notebooks/           实验记录.ipynb
-code/check_real_data.py  校验真实测试分片（形状/类别/SNR/功率归一化/sha256）
-data/  out/          数据和产物，不进仓库（真实 test 分片 34MB 放 Release `data-v1`）
+board_pkg.tar.gz     板端包（旧 cnn_tiny_atc 上板包：infer_pyacl.py + cnn_tiny_atc OM + 3300 条仿真集），
+                     文档/脚本引用它做 md5 溯源与 G 的测试数据，故有意保留（3.2 MB）
+data/  out/  synth_data/  数据和产物，不进仓库（真实 test 分片 34MB 放 Release `data-v1`）
 ```
 
 ## 怎么跑
@@ -48,8 +61,25 @@ python code/main.py --step data --pkl RML2016.10a_dict.pkl
 # 训练（训练完自动导 ONNX、调 atc 转 OM，上板用 cnn_tiny_atc）
 python code/main.py --step train --arch cnn_tiny_atc --epochs 30
 
+# 主模型 cnn_b（真实集）：训练（训练后自动导出 ONNX；可加 --export）
+python code/train_c3.py --arch cnn_b --data data --out out/c3 --epochs 30 --export
+# 已有 ckpt 单独导 ONNX / 用 onnxruntime 复核 ONNX 精度
+python code/export_c3.py --arch cnn_b --ckpt <best.ckpt> --out out/c3/cnn_b.onnx --data data
+python code/verify_onnx_c3.py --onnx models/cnn_b/net.onnx --data data --verify-n 500
+
+# 消融（F，12 组；real 表示真实集口径，synthetic 为仿真集口径）
+python code/ablation_f6.py --data data --data-kind synthetic --out out/f6 --suite all
+python code/summarize_ablation_f6.py
+
+# 量化评估（G，在仓库根目录依次跑；产出 out/g7_quant_eval/ + 根目录对比表与图）
+python code/prep_synth_g7.py --out synth_data
+python code/train_replica_g7.py --data synth_data --out out/replica --epochs 30 --seed 2026
+python code/quant_eval_g7.py
+python code/analyze_report_g7.py
+
 # SVM 基线（手工特征，用来跟 CNN 对比）
 python code/main.py --step svm
+python code/svm_baseline.py --pkl RML2016.10a_dict.pkl
 
 # 只转 OM（云侧 CANN 环境；不重训，从已有 ONNX 直接转）
 python3 code/convert_om.py --onnx out/cnn_tiny_atc/net.onnx --soc-version Ascend310B4
@@ -69,10 +99,10 @@ bash code/board_check.sh
 
 # 板端推理（7041 上先 source 与驱动 25.5.0 配套的 CANN；旧 ascend-toolkit 会报 507033）
 source /usr/local/Ascend/cann-9.1.0/set_env.sh
-# 主模型 cnn_b（真实测试集 data_real，33,000 条；OM 转好后）
+# 主模型 cnn_b（真实测试集 data_real，33,000 条；OM 已转好 models/cnn_b/net_om.om）
 python3 code/infer_pyacl.py --model models/cnn_b/net_om.om --data data_real --runs 200 --demo 10
-# 旧仿真集口径（cnn_tiny_atc）
-python3 code/infer_pyacl.py --model out/cnn_tiny_atc/net_om.om --data data --runs 200 --demo 10
+# 旧仿真集口径（cnn_tiny_atc；7041 上该 OM 在 ~/out/cnn_tiny_atc/net_om.om，仓库里在 models/cnn_tiny_atc/）
+python3 code/infer_pyacl.py --model models/cnn_tiny_atc/net_om.om --data data --runs 200 --demo 10
 ```
 
 ## 说明

@@ -2,7 +2,7 @@
 
 > **任务行**：`7 | G | 量化评估、精度与时延权衡分析 | 测试量化前后精度、模型大小、推理耗时，提交量化评估对比表、风险说明`
 > **负责人**：G（成员 7）｜ **完成日期**：2026-12-26
-> **评估目录**：`课程设计/G任务_量化评估/`（源码在 `code/`，结果在 `out/`）
+> **评估目录**：仓库根目录（源码在 `code/`，量化产物在 `out/`，不进 git；对比表/图/报告在仓库根目录与 `out/g7_quant_eval/`）
 > **风险说明（独立文件）**：`风险说明.md`
 
 ---
@@ -252,9 +252,9 @@
 ## 5. 复现方法
 
 ```bash
-cd "课程设计/G任务_量化评估"
-# 1) 复现仿真数据（与板端包 X_test 逐元素核对；同目录已有可跳过）
-python code/prep_synth_g7.py --out synth_data --board-test board_data/data
+cd <仓库根目录>            # 即包含 code/ models/ docs/ 的那一层
+# 1) 复现仿真数据（若已从 board_pkg.tar.gz 解出 data/，可加 --board-test data 做逐元素核对）
+python code/prep_synth_g7.py --out synth_data
 # 2) 训练同分布复现模型（约 20 s）并导出 out/replica/net.onnx
 python code/train_replica_g7.py --data synth_data --out out/replica --epochs 30 --seed 2026
 # 3) 量化评估全流程（7 方案 × 2 模型 + 校准敏感性 → out/g7_quant_eval/quant_eval_g7.json）
@@ -271,7 +271,7 @@ python code/analyze_report_g7.py
 ## 6. 局限与后续工作
 
 1. **数据**：真实 RML2016.10a 测试分片未上传，本报告的"量化前后 Δ"来自仿真同分布测试集；真实数据到位后需替换 `synth_data` 重跑（脚本已参数化），届时以真实 33000 条与真实训练标定为准（R3/R4）。
-2. **板端**：板端只有 cnn_tiny_atc FP16 OM 的实测（D，12-24）；cnn_b 未转 OM/未上板；INT8 未在 310B 验证（R5）；板端时延数据引用 D 的记录，未复测。
+2. **板端**：板端只有 cnn_tiny_atc FP16 OM 的实测（D，12-24）；cnn_b 的 OM 已于 12-28 转出（md5 `333f7041…`），并在旧仿真集 3300 条上冒烟通过（板端 0.1576 = 云侧 0.1576），真实测试分片未到、真实集板端精度待测；`must_keep_origin_dtype` 纯 FP32 对照在 310B 上因 `MaxPoolV3` 仅有 FP16 内核而无法转换（D，12-28）；INT8 未在 310B 验证（R5）；板端时延数据引用 D 的记录，未复测。
 3. **时延口径**：CPU 为单线程 batch=1，未覆盖 batch>1；板端时延为前 200 条统计（D 记录）；桌面 CPU 与 NPU 的数字不能直接比大小，只比较相对趋势。
 4. **归因**：板端 −2.64pp 的根因未定位（缺 `must_keep_origin_dtype` 对照实验），本报告只给出"不是纯 FP16 舍入"的判断。
 5. **后续**：

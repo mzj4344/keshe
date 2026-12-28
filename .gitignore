@@ -8,3 +8,10 @@ __pycache__/
 .ipynb_checkpoints/
 !models/**/*.om
 board_env_*.log
+# 运行环境/桌面缓存（12-28 清理：以下路径曾误入 git，现已移出并忽略）
+.Trash-*/
+kernel_meta/
+rank_0/
+.modelarts/
+.virtual_documents/
+.lsp_symlink

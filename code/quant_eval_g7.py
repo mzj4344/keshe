@@ -42,9 +42,11 @@ import numpy as np
 import onnx
 import onnxruntime as ort
 
-ROOT = Path(__file__).resolve().parent.parent          # G任务_量化评估/
-# 仓库内运行时（repo/G任务_量化评估/code）上级目录即仓库本身；独立目录运行时为同级 repo/
-REPO = ROOT.parent / 'repo' if (ROOT.parent / 'repo' / 'models').exists() else ROOT.parent
+# 路径约定：脚本位于仓库 code/，从仓库根目录运行（python code/quant_eval_g7.py）时
+# ROOT = 仓库根目录；也兼容原先「G任务_量化评估/code」的独立目录布局。
+ROOT = Path(__file__).resolve().parent.parent
+REPO = ROOT if (ROOT / 'models' / 'cnn_b').exists() else (
+    ROOT.parent / 'repo' if (ROOT.parent / 'repo' / 'models').exists() else ROOT)
 DATA = ROOT / 'synth_data'
 OUT = ROOT / 'out' / 'g7_quant_eval'
 QMODELS = ROOT / 'out' / 'quant_models'
