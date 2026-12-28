@@ -60,7 +60,7 @@ python3 code/convert_om.py --onnx models/cnn_b/net.onnx --soc-version Ascend310B
 
 # G 的 R1/R2 归因对照：同模型 FP32 执行（must_keep_origin_dtype）
 python3 code/convert_om.py --onnx models/cnn_b/net.onnx --soc-version Ascend310B4 \
-    --precision_mode must_keep_origin_dtype \
+    --precision-mode must_keep_origin_dtype \
     --out models/cnn_b/net_om_origin --name cnn_b_origin
 
 # 板端环境自检（Atlas 200I DK A2，普通账号可跑；会逐个试候选 CANN 环境）
