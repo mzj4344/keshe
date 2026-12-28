@@ -24,11 +24,14 @@
   - 测试集：仓库仿真数据 3300 条（11 类 × 20 SNR × 15），已由 prep_synth_g7.py 核对与板端包
     board_pkg.tar.gz 里的 data/X_test.npy 逐元素一致（max|diff|=0）。
   - 标定集：仿真训练集 15400 条里按 (调制,SNR) 每格取 5 条 = 1100 条，与测试集严格隔离。
-  - 真实 RML2016.10a 测试集（33000 条）尚未随仓库 Release 分发，cnn_b 的真实口径精度
-    引用仓库记录 test_acc=0.6088，不在此脚本重测。
+  - 12-28 增补：提交仓库后，用 --data <真实数据目录> --models cnn_b 可在真实
+    RML2016.10a 测试集（33000 条，Release data-v1）上重跑同一套 7 方案量化，
+    校准集取真实训练集 154000 条中每 (调制,SNR) 格 5 条 = 1100 条（--calib-k 可调）。
 
 用法：
-    python code/quant_eval_g7.py
+    python code/quant_eval_g7.py                      # 默认：仿真 3300 × 两个模型
+    python code/quant_eval_g7.py --data ../真实数据/data --models cnn_b \
+        --out out/g7_quant_eval_real                # 真实 33000 口径（仅 cnn_b）
 """
 import argparse
 import json
@@ -231,31 +234,51 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', default=str(OUT))
     ap.add_argument('--qmodels', default=str(QMODELS))
+    ap.add_argument('--data', default=str(DATA),
+                    help='测试/训练分片目录（X_test/Y_test/S_test/X_train/Y_train/S_train.npy）；'
+                         '真实口径传 Release data-v1 解压目录')
+    ap.add_argument('--models', default='cnn_b,replica_tiny_atc',
+                    help='逗号分隔：cnn_b / replica_tiny_atc（真实口径只跑 cnn_b）')
+    ap.add_argument('--calib-k', type=int, default=5,
+                    help='标定集每 (调制,SNR) 格取 k 条，默认 5（=1100 条）')
+    ap.add_argument('--calib-sens', choices=['on', 'off'], default='on',
+                    help='是否跑校准集规模敏感性 k=1..5，默认 on')
     args = ap.parse_args()
-    out_dir = Path(args.out)
-    qdir = Path(args.qmodels)
+    data_dir = Path(args.data).resolve()   # 后面会 chdir 到 qdir，先转绝对路径
+    out_dir = Path(args.out).resolve()
+    qdir = Path(args.qmodels).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / 'raw').mkdir(parents=True, exist_ok=True)
     qdir.mkdir(parents=True, exist_ok=True)
     os.chdir(qdir)   # ORT 量化 shape-inference 需要 ASCII 相对路径
 
-    X_test = np.load(DATA / 'X_test.npy').astype(np.float32)
-    Y_test = np.load(DATA / 'Y_test.npy').astype(np.int64)
-    S_test = np.load(DATA / 'S_test.npy').astype(np.int64)
-    X_train = np.load(DATA / 'X_train.npy').astype(np.float32)
-    Y_train = np.load(DATA / 'Y_train.npy').astype(np.int64)
-    S_train = np.load(DATA / 'S_train.npy').astype(np.int64)
-    print('test %s  train %s' % (X_test.shape, X_train.shape), flush=True)
+    X_test = np.load(data_dir / 'X_test.npy').astype(np.float32)
+    Y_test = np.load(data_dir / 'Y_test.npy').astype(np.int64)
+    S_test = np.load(data_dir / 'S_test.npy').astype(np.int64)
+    X_train = np.load(data_dir / 'X_train.npy').astype(np.float32)
+    Y_train = np.load(data_dir / 'Y_train.npy').astype(np.int64)
+    S_train = np.load(data_dir / 'S_train.npy').astype(np.int64)
+    print('data_dir %s  test %s  train %s' % (data_dir, X_test.shape, X_train.shape), flush=True)
 
-    # 标定集：每格 5 条 = 1100 条（训练集切出，测试集完全不参与标定）
-    calib_idx = stratified_calib_indices(Y_train, S_train, 5)
+    # 标定集：每格 k 条（默认 5 → 1100 条；训练集切出，测试集完全不参与标定）
+    calib_idx = stratified_calib_indices(Y_train, S_train, args.calib_k)
     calib_x = X_train[calib_idx]
-    print('calibration %d 条（11 类 × 20 SNR × 5）' % len(calib_x), flush=True)
+    print('calibration %d 条（11 类 × 20 SNR × %d）' % (len(calib_x), args.calib_k), flush=True)
 
-    models = {
+    cand_models = {
         'cnn_b': REPO / 'models' / 'cnn_b' / 'net.onnx',
         'replica_tiny_atc': ROOT / 'out' / 'replica' / 'net.onnx',
     }
+    models = {}
+    for mn in [x.strip() for x in args.models.split(',') if x.strip()]:
+        if mn not in cand_models:
+            raise SystemExit('未知模型名: %s（可选 %s）' % (mn, list(cand_models)))
+        if not cand_models[mn].exists():
+            print('跳过 %s：%s 不存在' % (mn, cand_models[mn]), flush=True)
+            continue
+        models[mn] = cand_models[mn]
+    if not models:
+        raise SystemExit('没有可评估的模型文件')
 
     all_results = {'meta': {}, 'models': {}}
     all_results['meta'] = {
@@ -264,10 +287,12 @@ def main():
         'processor': platform.processor(), 'cpu_count': os.cpu_count(),
         'onnx': onnx.__version__, 'onnxruntime': ort.__version__,
         'numpy': np.__version__,
-        'test_set': 'synth_data/X_test.npy (3300 = 11 类 × 20 SNR × 15，与板端包 board_pkg 的 X_test 逐元素一致)',
-        'calib_set': 'synth_data/X_train.npy 中每 (调制,SNR) 格 5 条 = 1100 条（与测试集隔离）',
+        'test_set': '%s/X_test.npy（%d 条）' % (args.data, X_test.shape[0]),
+        'calib_set': '%s/X_train.npy 中每 (调制,SNR) 格 %d 条 = %d 条（与测试集隔离）'
+                     % (args.data, args.calib_k, len(calib_x)),
         'latency_caliber': 'onnxruntime CPUExecutionProvider, intra/inter_op=1 线程, batch=1, '
-                           'warmup 30 + 计时 400 次, 含 run 调用开销；吞吐=全量 3300 条循环',
+                           'warmup 30 + 计时 400 次, 含 run 调用开销；吞吐=全量 %d 条循环'
+                           % X_test.shape[0],
         'variants': dict(QUANT_VARIANTS),
     }
 
@@ -346,9 +371,9 @@ def main():
         # 保存 logits 便于复核
         np.save(out_dir / 'raw' / ('%s_logits_fp32.npy' % mname), fp32_logits)
 
-        # ---------- 校准集规模敏感性（仅 replica 与 cnn_b 都做，MinMax QDQ per-channel）
+        # ---------- 校准集规模敏感性（MinMax QDQ per-channel；--calib-sens off 可跳过）
         sens = []
-        for k in [1, 2, 3, 4, 5]:
+        for k in ([1, 2, 3, 4, 5] if args.calib_sens == 'on' else []):
             ci = stratified_calib_indices(Y_train, S_train, k)
             dst_rel = '%s_int8_calib%d.onnx' % (mname, len(ci))
             quantize_static(op13_rel, dst_rel, X_train[ci], fmt='qdq', method='minmax',

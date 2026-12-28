@@ -22,6 +22,9 @@
 - 真实测试分片（33,000 条：`X/Y/S_test.npy` + `meta.json`）**已发布**：GitHub Release `data-v1`（4 个附件，SHA-256 见 Release 说明与 `docs/真实数据说明.md`）；
   用原始 `RML2016.10a_dict.pkl` 跑 `prepare_data.py` 重建的分片经 `cnn_b` ONNX 复核 acc 0.608818、per-SNR 与混淆矩阵与
   `docs/实验结果/cnn_b_real_metrics.json` 完全一致；C 的真实集指标见 `docs/实验结果/cnn_b_real_metrics.json`
+- 量化评估（G）真实口径已补齐（12-28）：用 Release `data-v1` 的 33,000 条 + 真实训练集 1,100 条分层标定重跑 cnn_b 七方案
+  （`docs/实验结果/quant_eval_real_cnn_b.json`、`表9~表12`、`fig8`/`fig9`）：FP32 0.608818 → FP16 0.608848（翻转 0.07%）→
+  INT8 静态 0.608970（翻转 2.18%、类别 F1 最大 −1.07pp）→ INT8 动态 0.608788（CPU 时延 +978%）；结论仍为主用 FP16 OM
 - 板端演示视频按 `docs/板端部署记录.md` §6 的录制流程（7041 上 `cnn_tiny_atc` + 仿真 3300 条，逐条 ssh 命令）录制
 
 ## 目录
@@ -33,7 +36,7 @@ code/
   export_c3.py       cnn_b 单独导出 ONNX；verify_onnx_c3.py 用 onnxruntime 复核 ONNX 精度
   ablation_f6.py     12 组消融（F）；summarize_ablation_f6.py 汇总制表
   prep_synth_g7.py   复现仿真数据（G）；train_replica_g7.py 同分布复现模型
-  quant_eval_g7.py   7 种精度方案量化评估（G）；analyze_report_g7.py 汇总制表绘图
+  quant_eval_g7.py   7 种精度方案量化评估（G）；analyze_report_g7.py 汇总制表绘图；analyze_real_g7.py 真实集量化制表绘图
   svm_baseline.py    SVM 基线（E）
   convert_om.py      独立 ONNX -> OM 转换脚本（带转换记录）
   infer_pyacl.py     板端推理，测精度和时延
@@ -78,6 +81,12 @@ python code/prep_synth_g7.py --out synth_data
 python code/train_replica_g7.py --data synth_data --out out/replica --epochs 30 --seed 2026
 python code/quant_eval_g7.py
 python code/analyze_report_g7.py
+
+# 量化评估真实口径（G，12-28）：真实 33,000 测试条 + 真实训练 1,100 条分层标定
+python code/quant_eval_g7.py --data ../真实数据/data --models cnn_b \
+    --out out/g7_quant_eval_real --qmodels out/quant_models_real
+cp out/g7_quant_eval_real/quant_eval_g7.json docs/实验结果/quant_eval_real_cnn_b.json
+python code/analyze_real_g7.py       # → 表9~表12、tables_real_md.md、fig8/fig9
 
 # SVM 基线（手工特征，用来跟 CNN 对比）
 python code/main.py --step svm
