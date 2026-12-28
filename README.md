@@ -9,17 +9,19 @@
 
 - 交付主模型 **cnn_b**（C，真实 RML2016.10a 训练）：真实 test 33,000 条 **test_acc 0.6088**（≥8 dB 0.9145、0 dB 0.8782），
   ONNX 已入库 `models/cnn_b/net.onnx`（640,949 B，md5 `d2a9b339…`）；**OM 已转好** `models/cnn_b/net_om.om`
-  （447,279 B，md5 `333f7041…`，12-28 ModelArts ATC，98.8 s）。12-28 在 7041 板上用旧仿真集 3300 条冒烟：
-  板端 0.1576 = 云侧 ONNX 0.1576（OM 无可见掉点），时延 mean 0.197 / P99 0.302 ms，吞吐 4981.6 样本/s；
-  真实测试分片未到，真实集板端精度待测。同模型纯 FP32 对照 OM（`must_keep_origin_dtype`）在 310B 上转不出来：
+  （447,279 B，md5 `333f7041…`，12-28 ModelArts ATC，98.8 s）。12-28 在 7041 板上跑真实测试集 33,000 条
+  （`~/data_real`，即 Release `data-v1` 的 4 个附件）：板端 **acc 0.6089** vs 云侧 0.6088（**+0.0091pp，仅 3 条/33,000**；
+  0/8/18 dB 与云侧完全一致，20 档 per-SNR 只有 3 档各差 1 条），时延 mean 0.211 / P50 0.204 / P99 0.334 ms，
+  吞吐 4507.0 样本/s（`docs/实验结果/board_cnn_b.json`）；同模型纯 FP32 对照 OM（`must_keep_origin_dtype`）在 310B 上转不出来：
   `MaxPoolV3` 仅支持 FP16 输入（`EZ3002`），负结果留证 `docs/实验结果/convert_cnn_b_origin.json`
 - 旧链路（仿真集）已跑通：cnn_tiny_atc 云侧 0.2955 → OM 216 KB（`models/cnn_tiny_atc/net_om.om`，另有
   12-24 重转的 216,685 B 版见 `models/README.md` 备注）、cnn_atc 688 KB（备用，转换产物未入库）；板端（第 4 部分牵头，2026-12-24，7041）在 3300 条仿真集 acc 0.2691、+18 dB 0.4303、
   时延 mean 0.192 ms / P50 0.191 / P99 0.218、吞吐 4785.8 样本/s；
   之前 507033 的根因是 CANN 环境选错（驱动 25.5.0 用 `/dev/svm0`，要 `source /usr/local/Ascend/cann-9.1.0/set_env.sh`），
   不是驱动坏。详见 `docs/板端部署记录.md`
-- 真实测试分片（33,000 条：`X/Y/S_test.npy` + `meta.json`）还没随 Release `data-v1` 分发（附件待补）；
-  C 的真实集指标见 `docs/实验结果/cnn_b_real_metrics.json`
+- 真实测试分片（33,000 条：`X/Y/S_test.npy` + `meta.json`）**已发布**：GitHub Release `data-v1`（4 个附件，SHA-256 见 Release 说明与 `docs/真实数据说明.md`）；
+  用原始 `RML2016.10a_dict.pkl` 跑 `prepare_data.py` 重建的分片经 `cnn_b` ONNX 复核 acc 0.608818、per-SNR 与混淆矩阵与
+  `docs/实验结果/cnn_b_real_metrics.json` 完全一致；C 的真实集指标见 `docs/实验结果/cnn_b_real_metrics.json`
 - 板端演示视频按 `docs/板端部署记录.md` §6 的录制流程（7041 上 `cnn_tiny_atc` + 仿真 3300 条，逐条 ssh 命令）录制
 
 ## 目录

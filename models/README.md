@@ -18,6 +18,11 @@
 > 备注（12-28，`cnn_b_origin` 失败）：`--precision-mode must_keep_origin_dtype` 在同一次 ModelArts 实例上 22.3 s 失败
 > （rc=255，`EZ3002: Optype [MaxPoolV3] ... 不支持 data type DT_FLOAT ... only DT_FLOAT16`），未产出 OM；
 > 日志 `docs/实验结果/convert_cnn_b_origin_atc.log`。结论：**Apollo 310B 算子库的 MaxPoolV3 无 FP32 内核，板端纯 FP32 对照不可行**。
+>
+> 备注（12-28，`cnn_b/net_om.om` 板端真实集实测）：7041 上用 Release `data-v1` 的 33,000 条真实测试集（`~/data_real`）跑
+> `infer_pyacl.py --model models/cnn_b/net_om.om --data data_real --runs 200 --demo 10`：
+> **板端 acc 0.608909 vs 云侧 0.608818（+0.0091pp，+3 条/33,000）**，0/8/18 dB 0.8782/0.9164/0.9121 与云侧一致，
+> 时延 mean 0.211 / P50 0.204 / P99 0.334 ms，吞吐 4507.0 样本/s；json `docs/实验结果/board_cnn_b.json`（`model_md5=333f7041…`）。
 
 说明：
 
