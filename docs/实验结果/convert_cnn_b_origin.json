@@ -1,0 +1,23 @@
+{
+  "name": "cnn_b_origin",
+  "timestamp": "2026-12-28 12:50:20",
+  "host": "notebook-cedc4280-0968-4930-92b0-6f2710d3dd3e",
+  "atc_version": "CANN # version: 1.0 (from /usr/local/Ascend/ascend-toolkit/latest/version.cfg)",
+  "soc_version": "Ascend310B4",
+  "framework": "ONNX (framework=5)",
+  "input_format": "NCHW",
+  "output_type": "FP32",
+  "precision_mode": "must_keep_origin_dtype",
+  "command": "atc --model=models/cnn_b/net.onnx --framework=5 --output=models/cnn_b/net_om_origin --soc_version=Ascend310B4 --input_format=NCHW --output_type=FP32 --precision_mode=must_keep_origin_dtype --log=error",
+  "onnx": {
+    "path": "models/cnn_b/net.onnx",
+    "size_bytes": 640949,
+    "size_kb": 625.9,
+    "md5": "d2a9b339523666dc3e116b5c7637200a"
+  },
+  "om": null,
+  "elapsed_s": 22.3,
+  "returncode": 255,
+  "status": "failed",
+  "atc_log": "docs/实验结果/convert_cnn_b_origin_atc.log"
+}

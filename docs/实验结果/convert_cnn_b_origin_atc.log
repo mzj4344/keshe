@@ -1,0 +1,21 @@
+$ atc --model=models/cnn_b/net.onnx --framework=5 --output=models/cnn_b/net_om_origin --soc_version=Ascend310B4 --input_format=NCHW --output_type=FP32 --precision_mode=must_keep_origin_dtype --log=error
+
+[stdout]
+ATC start working now, please wait for a moment.
+...
+ATC run failed, Please check the detail log, Try 'atc --help' for more information
+EZ3002: [PID: 15416] 2026-12-28-12:50:18.237.200 Optype [MaxPoolV3] of Ops kernel [AIcoreEngine] is unsupported. Reason: [tbe-custom]:op type MaxPoolV3 is not found in this op store.[tbe-custom]:op type MaxPoolV3 is not found in this op store.[Static shape check]:data type DT_FLOAT of input [x] is not supported. All supported data type and format of tensor input0.x is: Data Type: {DT_FLOAT16}Format:{NC1HWC0}.
+        Possible Cause: The operator type is unsupported in the operator information library due to specification mismatch.
+        Solution: Submit an issue to request for support at https://gitee.com/ascend, or remove this type of operators from your model.
+        TraceBack (most recent call last):
+        No supported Ops kernel and engine are found for [14MaxPool], optype [MaxPoolV3].
+        No supported Ops kernel and engine are found for [7MaxPool], optype [MaxPoolV3].
+        No supported Ops kernel and engine are found for [18MaxPool], optype [MaxPoolV3].
+        Assert ((SelectEngine(node_ptr, exclude_engines, is_check_support_success, op_info)) == ge::SUCCESS) failed[FUNC:operator()][FILE:engine_place.cc][LINE:148]
+        RunAllSubgraphs failed, graph=net_om_origin.[FUNC:RunAllSubgraphs][FILE:engine_place.cc][LINE:122]
+        build graph failed, graph id:0, ret:4294967295[FUNC:BuildModelWithGraphId][FILE:ge_generator.cc][LINE:1624]
+        GenerateOfflineModel execute failed.
+
+
+[stderr]
+

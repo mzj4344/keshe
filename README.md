@@ -59,6 +59,7 @@ python3 code/convert_om.py --onnx models/cnn_b/net.onnx --soc-version Ascend310B
     --out models/cnn_b/net_om --name cnn_b
 
 # G 的 R1/R2 归因对照：同模型 FP32 执行（must_keep_origin_dtype）
+# （注意脚本参数是 --precision-mode 连字符；12-28 实测 310B 上该模式转换失败：MaxPoolV3 只支持 FP16 输入，见 convert_cnn_b_origin.json）
 python3 code/convert_om.py --onnx models/cnn_b/net.onnx --soc-version Ascend310B4 \
     --precision-mode must_keep_origin_dtype \
     --out models/cnn_b/net_om_origin --name cnn_b_origin
