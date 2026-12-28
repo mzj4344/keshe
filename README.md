@@ -26,6 +26,7 @@
   （`docs/实验结果/quant_eval_real_cnn_b.json`、`表9~表12`、`fig8`/`fig9`）：FP32 0.608818 → FP16 0.608848（翻转 0.07%）→
   INT8 静态 0.608970（翻转 2.18%、类别 F1 最大 −1.07pp）→ INT8 动态 0.608788（CPU 时延 +978%）；结论仍为主用 FP16 OM
 - 板端演示视频按 `docs/板端部署记录.md` §6 的录制流程（7041 上 `cnn_tiny_atc` + 仿真 3300 条，逐条 ssh 命令）录制
+- 12-28 三项遗留补齐的完整变更列表见 `docs/变更说明_2026-12-28.md`（G 真实集量化重跑 + H 主报告分工表与真实口径同步，提交 `bb0c40a`）
 
 ## 目录
 
@@ -46,6 +47,7 @@ models/              板端 OM 模型（白名单入库，见 models/README.md�
 docs/实验结果/        各组实验的 metrics 和曲线、转换记录、f6_ablation/
 docs/板端部署记录.md  第 4 部分：转换、板端推理、排错与录制计划
 docs/真实数据说明.md  真实 RML2016.10a 测试分片（Release data-v1）下载、校验与用法
+docs/变更说明_2026-12-28.md  12-28 三项遗留补齐的变更说明（真实集量化 + 报告更新）
 notebooks/           实验记录.ipynb
 board_pkg.tar.gz     板端包（旧 cnn_tiny_atc 上板包：infer_pyacl.py + cnn_tiny_atc OM + 3300 条仿真集），
                      文档/脚本引用它做 md5 溯源与 G 的测试数据，故有意保留（3.2 MB）
